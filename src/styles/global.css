@@ -1,4 +1,4 @@
-/* The Founder's Feed: cream paper, forest-green ink, mustard accents. */
+/* Tech Calorie: cream paper, forest-green ink, mustard accents. */
 :root {
   --paper: #f4efe3;
   --paper-2: #ebe4d3;
@@ -41,7 +41,7 @@ img { max-width: 100%; height: auto; display: block; }
 
 /* ── small type ───────────────────────────────────────── */
 .mono, .chip, .btn, .byline, .toplinks, .dateline, .secnav, .sources__label, .index__title, .footer nav,
-.ticker, .filters span, th {
+.ticker, th {
   font-family: var(--mono);
   font-size: 0.7rem;
   font-weight: 500;
@@ -296,13 +296,14 @@ img { max-width: 100%; height: auto; display: block; }
 /* ── archive ──────────────────────────────────────────── */
 .page-title { font: 800 clamp(2.4rem, 6vw, 4.2rem)/1 var(--display); letter-spacing: -0.03em; color: var(--ink); margin: 2rem 0 0.8rem; }
 .page-lede { font-size: 1.25rem; max-width: 30em; margin: 0 0 2rem; }
-.filters { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; border-top: 2px solid var(--ink); padding-top: 1rem; margin-bottom: 0.8rem; }
-.filters label { display: grid; gap: 0.4rem; color: var(--ink); }
-.filters input, .filters select {
-  font: 0.95rem var(--serif); color: var(--text);
-  background: #fbf8f1; border: 1px solid var(--ink); border-radius: 0; padding: 0.6rem 0.7rem;
-}
-.arch-issue { display: grid; grid-template-columns: 11rem 1fr; gap: 2rem; border-top: 1px solid var(--ink); padding: 1.4rem 0 2rem; }
+.arch-month { border-top: 2px solid var(--ink); margin-top: 2rem; }
+.arch-month__title { margin: 0; padding: 0.7rem 0; color: var(--ink); }
+.arch-issue { display: grid; grid-template-columns: 9rem 1fr; gap: 2rem; border-top: 1px solid var(--rule-soft); padding: 1.4rem 0; }
+.arch-issue__meta { margin: 0 0 0.4rem; color: var(--ink); }
+.arch-issue__title { font: 800 clamp(1.4rem, 3vw, 2rem)/1.1 var(--display); letter-spacing: -0.02em; color: var(--ink); margin: 0 0 0.5rem; text-wrap: balance; }
+.arch-issue__title a { text-decoration: none; }
+.arch-issue__title a:hover { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 3px; }
+.arch-issue__summary { margin: 0 0 0.6rem; font-size: 1.05rem; max-width: 42rem; }
 .thumb { text-decoration: none; display: block; }
 .thumb__paper {
   display: block; background: #fbf8f1; border: 1px solid var(--rule-soft); padding: 0.6rem; aspect-ratio: 3 / 4; overflow: hidden;
@@ -314,13 +315,7 @@ img { max-width: 100%; height: auto; display: block; }
 .thumb__lead { font: 800 0.62rem/1.05 var(--display); color: var(--ink); }
 .thumb__list { display: grid; gap: 0.3rem; border-left: 1px solid var(--rule-soft); padding-left: 0.3rem; }
 .thumb__list span { font: 600 0.4rem/1.15 var(--display); color: var(--ink); border-bottom: 1px solid var(--rule-soft); padding-bottom: 0.2rem; }
-.thumb__caption { display: flex; justify-content: space-between; margin-top: 0.5rem; color: var(--ink); }
 .thumb:hover .thumb__paper { border-color: var(--ink); }
-.arch-list { list-style: none; margin: 0; padding: 0; }
-.arch-list li { display: grid; grid-template-columns: 9rem 1fr auto; gap: 1rem; align-items: baseline; padding: 0.55rem 0; border-bottom: 1px solid var(--rule-soft); }
-.arch-list a { font: 700 1rem/1.3 var(--display); color: var(--ink); text-decoration: none; }
-.arch-list a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
-.arch-list__sec { color: var(--muted); }
 
 /* about */
 .about { max-width: 42rem; font-size: 1.1rem; }
@@ -350,11 +345,7 @@ img { max-width: 100%; height: auto; display: block; }
   .sec__intro { grid-column: 1 / -1; padding-left: 0; font-size: 1.15rem; }
   .sec__head .chip { grid-row: 1; grid-column: 2; justify-self: end; }
   .sec__body > ul { columns: 1; }
-  .arch-issue { grid-template-columns: 1fr; }
-  .thumb { max-width: 11rem; }
-  .arch-list li { grid-template-columns: 1fr auto; }
-  .arch-list__sec { grid-column: 1 / -1; }
-  .filters { grid-template-columns: 1fr; }
+  .arch-issue { grid-template-columns: 6rem 1fr; gap: 1rem; }
   .dateline__tags { display: none; }
   .ticker__label { display: none; }
 }
@@ -372,3 +363,7 @@ img { max-width: 100%; height: auto; display: block; }
   display: block; font: 800 1.7rem/1.1 var(--display); letter-spacing: -0.015em; margin-bottom: 0.3rem;
 }
 .sec--bookshelf .sec__body > p:first-child strong a, .sec--one-thing-to-read .sec__body > p:first-child strong a { text-decoration: none; }
+
+/* Footer rule lines up with the content column, not the padded box */
+.footer { border-top: 0; background: linear-gradient(var(--ink), var(--ink)) no-repeat center top / calc(100% - 2 * var(--gutter)) 1px; }
+@media (max-width: 900px) { .thumb .wordmark--compact { font-size: 0.6rem; } }
