@@ -5,7 +5,7 @@ A free, twice-weekly online newspaper about **Indian startups and AI**. Static A
 ## Layout
 - `src/content/issues/YYYY-MM-DD.md`: one file per issue. Frontmatter schema lives in `src/content.config.ts`.
 - `src/site.config.ts`: paper name, tagline, schedule. Rename the paper here (also update `site` in `astro.config.mjs` when there is a domain).
-- `scripts/sources.yaml`: the ~72 RSS sources, keywords, India markers, noise words and the editorial `mix`.
+- `scripts/sources.yaml`: the ~107 sources (news feeds, Hacker News, Bluesky, Hugging Face, GitHub, Product Hunt, watchlist), keywords, India markers, noise words and the editorial `mix`.
 - `scripts/fetch_news.py`: fetches all sources, merges duplicate stories, classifies them (Indian or global, and by section), ranks them, and writes `drafts/news-<date>.md` (suggested line-up, then more candidates) plus `.json`.
 - `scripts/collectors.py`: one collector per source type (RSS, Hacker News, Bluesky, Hugging Face, GitHub, watchlist). Official public feeds and APIs only.
 - `scripts/watchlist.yaml`: ~100 Indian VCs and other investors, with each one's website, X handle (verified, saved for a future X API connection, not read today), LinkedIn and blog feeds. `npm run watchlist` (`scripts/watchlist_check.py`) fills in and checks those channels. The pipeline searches news for the names, reads the blogs, and tags and boosts stories that mention them ("watch:" lines in the digest). `x_candidates` are other handles found on a firm's homepage (often partners); review them by hand.
