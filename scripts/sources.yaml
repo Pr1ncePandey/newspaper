@@ -1,6 +1,8 @@
 # News sources for The Founder's Feed. RSS/Atom feeds only: no page scraping.
 #
 # Per source:
+#   type:     rss (default) | hn | bluesky | bluesky_search | hf_models | hf_papers | github
+#             (collectors live in scripts/collectors.py)
 #   scope:    india | global. Where the outlet is based. Each story's India-ness is detected from
 #             its text (see india_markers).
 #   assume_india: true = a dedicated Indian startup outlet: its startup/funding stories count as
@@ -100,6 +102,64 @@ sources:
   - { name: One Useful Thing, url: "https://www.oneusefulthing.org/feed", scope: global, category: analysis, weight: 2 }
   - { name: Ben's Bites, url: "https://www.bensbites.com/feed", scope: global, category: analysis, weight: 1 }
 
+  # ═════════════════ MORE NEWS (added Dec 2026) ═════════════════
+  - { name: The Arc, url: "https://thearcweb.com/feed", scope: india, category: startups, weight: 2, assume_india: true }
+  - { name: "Business Today", url: "https://www.businesstoday.in/rssfeeds/?id=225346", scope: india, category: startups, weight: 2, filter: [startup_core] }
+  - { name: IndianWeb2, url: "https://www.indianweb2.com/feeds/posts/default", scope: india, category: startups, weight: 1, filter: [startups, funding, ai] }
+  - { name: "ET Tech · Internet", url: "https://economictimes.indiatimes.com/tech/internet/rssfeeds/78570530.cms", scope: india, category: startups, weight: 2, filter: [startup_core, ai] }
+  - { name: "ET · Small Biz", url: "https://economictimes.indiatimes.com/small-biz/rssfeeds/5575607.cms", scope: india, category: startups, weight: 1, filter: [startup_core] }
+  - { name: Fortune India, url: "https://www.fortuneindia.com/feed", scope: india, category: startups, weight: 2, filter: [startup_core, ai] }
+  - { name: "NYT · Technology", url: "https://rss.nytimes.com/services/xml/rss/nyt/Technology.xml", scope: global, category: ai, weight: 3, filter: [ai] }
+  - { name: "BBC · Technology", url: "https://feeds.bbci.co.uk/news/technology/rss.xml", scope: global, category: ai, weight: 2, filter: [ai] }
+  - { name: 404 Media, url: "https://www.404media.co/rss/", scope: global, category: ai, weight: 2, filter: [ai] }
+  - { name: "Fast Company · Tech", url: "https://www.fastcompany.com/technology/rss", scope: global, category: ai, weight: 2, filter: [ai] }
+  - { name: GeekWire, url: "https://www.geekwire.com/feed/", scope: global, category: ai, weight: 2, filter: [ai] }
+  - { name: "SiliconANGLE · AI", url: "https://siliconangle.com/category/ai/feed/", scope: global, category: ai, weight: 2 }
+  - { name: "The Register · AI", url: "https://www.theregister.com/software/ai_ml/headlines.atom", scope: global, category: ai, weight: 2 }
+  - { name: "InfoQ · AI", url: "https://feed.infoq.com/ai-ml-data-eng/", scope: global, category: ai, weight: 1 }
+  - { name: "Anthropic news", url: "https://news.google.com/rss/search?q=site:anthropic.com+when:7d&hl=en-US&gl=US&ceid=US:en", scope: global, category: ai, weight: 2 }
+  - { name: "Mistral news", url: "https://news.google.com/rss/search?q=site:mistral.ai+when:7d&hl=en-US&gl=US&ceid=US:en", scope: global, category: ai, weight: 1 }
+  - { name: Apple Machine Learning, url: "https://machinelearning.apple.com/rss.xml", scope: global, category: ai, weight: 1 }
+  - { name: "Google Research blog", url: "https://research.google/blog/rss/", scope: global, category: ai, weight: 1 }
+  - { name: Exponential View, url: "https://www.exponentialview.co/feed", scope: global, category: analysis, weight: 2 }
+  - { name: Big Technology, url: "https://www.bigtechnology.com/feed", scope: global, category: analysis, weight: 2 }
+  - { name: Turing Post, url: "https://www.turingpost.com/feed", scope: global, category: analysis, weight: 2 }
+  - { name: Last Week in AI, url: "https://lastweekin.ai/feed", scope: global, category: analysis, weight: 1 }
+  - { name: Ahead of AI, url: "https://magazine.sebastianraschka.com/feed", scope: global, category: analysis, weight: 2 }
+  - { name: BAIR blog, url: "https://bair.berkeley.edu/blog/feed.xml", scope: global, category: analysis, weight: 1 }
+  - { name: The Neuron, url: "https://rss.beehiiv.com/feeds/N4eCstxvgX.xml", scope: global, category: analysis, weight: 1 }
+
+  # ═════════════════ SOCIAL & COMMUNITY (free, official APIs) ═════════════════
+  # Engagement here (points, likes) boosts the matching news story; posts linking to an article
+  # merge with that article. X is not connected (its API is paid); collect X posts in inbox/x.md.
+  - { name: "Hacker News · AI", type: hn, scope: global, category: ai, weight: 2, min_points: 100, filter: [ai] }
+  - { name: "Hacker News · India", type: hn, query: India, scope: global, category: startups, weight: 2, min_points: 30 }
+  - name: "Bluesky · outlets & AI voices"
+    type: bluesky
+    scope: global
+    category: ai
+    weight: 2
+    filter: [ai]
+    min_likes: 25          # posts without a link need at least this many likes
+    accounts: [wired.com, arstechnica.com, 404media.co, nytimes.com, bloomberg.com, axios.com, theverge.com,
+               techcrunch.com, reuters.com, technologyreview.com, semafor.com, simonwillison.net,
+               emollick.bsky.social, natolambert.bsky.social, hardmaru.bsky.social, caseynewton.bsky.social]
+  # Keyword search on Bluesky needs a free account: add BSKY_HANDLE and BSKY_APP_PASSWORD to .env.
+  - name: "Bluesky · search"
+    type: bluesky_search
+    scope: global
+    category: ai
+    weight: 1
+    min_likes: 50
+    queries: ["Indian startup", "India AI", "OpenAI", "Anthropic", "LLM"]
+
+  # ═════════════════ BUILDERS' RADAR (trending with builders) ═════════════════
+  - { name: "Hugging Face · trending models", type: hf_models, scope: global, category: radar, weight: 1, limit: 15 }
+  - { name: "Hugging Face · daily papers", type: hf_papers, scope: global, category: radar, weight: 1, min_upvotes: 20 }
+  - { name: "GitHub · new AI repos", type: github, scope: global, category: radar, weight: 1, min_stars: 300,
+      queries: ["topic:llm", "topic:ai-agents", "topic:generative-ai"], exclude_owners: [51bodila] }
+  - { name: Product Hunt, url: "https://www.producthunt.com/feed", scope: global, category: radar, weight: 1, filter: [ai] }
+
   # ═════════════════ TRIED AND OFF ═════════════════
   - { name: r/StartUpIndia, url: "https://www.reddit.com/r/StartUpIndia/top/.rss?t=week", scope: india, category: startups, weight: 1, disabled: true }  # Reddit blocks unauthenticated readers (HTTP 429)
   # No working public feed (checked Dec 2026): VCCircle, The Ken (403), The Morning Context, Financial Express,
@@ -114,6 +174,7 @@ mix:
   funding: 15           # funding rounds for the table (Indian only)
   policy: 5             # Policy Watch candidates (Indian only)
   reads: 5              # One Thing to Read candidates
+  radar: 8              # Builders' radar candidates (trending models, papers, repos, launches)
   inr_per_usd: 88       # used only to compare ₹ and $ round sizes
 
 # Words that mark a story as Indian (case-insensitive, whole words; ₹ matches anywhere).
