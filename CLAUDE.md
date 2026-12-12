@@ -7,6 +7,8 @@ A free, twice-weekly online newspaper about **Indian startups and AI**. Static A
 - `src/site.config.ts`: paper name, tagline, schedule. Rename the paper here (also update `site` in `astro.config.mjs` when there is a domain).
 - `scripts/sources.yaml`: the ~72 RSS sources, keywords, India markers, noise words and the editorial `mix`.
 - `scripts/fetch_news.py`: fetches all sources, merges duplicate stories, classifies them (Indian or global, and by section), ranks them, and writes `drafts/news-<date>.md` (suggested line-up, then more candidates) plus `.json`.
+- `scripts/collectors.py`: one collector per source type (RSS, Hacker News, Bluesky, Hugging Face, GitHub, watchlist). Official public feeds and APIs only.
+- `scripts/watchlist.yaml`: ~100 Indian VCs and other investors, with each one's website, X handle (verified, saved for a future X API connection, not read today), LinkedIn and blog feeds. `npm run watchlist` (`scripts/watchlist_check.py`) fills in and checks those channels. The pipeline searches news for the names, reads the blogs, and tags and boosts stories that mention them ("watch:" lines in the digest). `x_candidates` are other handles found on a firm's homepage (often partners); review them by hand.
 - `inbox/x.md`: X post links the editor collects while browsing ("Spotted on X" and "News tips").
 - `scripts/fetch_x.py`: reads `inbox/x.md` and pulls each post's text through X's public oEmbed endpoint into `drafts/x-<date>.md`. No login or API key needed. Never scrape x.com pages.
 - `inbox/books.md`: the editor's queue of book recommendations.
@@ -17,6 +19,7 @@ A free, twice-weekly online newspaper about **Indian startups and AI**. Static A
 ## Commands
 - `npm run news` collects stories since the last published issue (`-- --days 4` or `-- --since 2026-12-08` to override)
 - `npm run x` fetches the posts listed in `inbox/x.md`
+- `npm run watchlist` re-checks the watchlist's websites, handles and feeds (run it after editing `scripts/watchlist.yaml`)
 - `npm run dev` previews at localhost:4321 (drafts are visible here only)
 - `npm run build` builds into `dist/` (run before every publish to catch frontmatter errors)
 

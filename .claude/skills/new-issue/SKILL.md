@@ -13,6 +13,7 @@ Follow `CLAUDE.md` for the editorial mix, section format and rules. Steps:
    - drop misclassified stories, for example a global story in an India section, or big-company news in Startup Pulse
    - swap in a stronger story from Part 2 when one is clearly more important
    - keep the AI mix at about 7 global and 3 Indian, all global when there's no real Indian AI news
+   - stories tagged `watch:` mention a watched investor: these are usually what founders care about most, so weigh them up when choosing
    - for each X "News tip", find a news article confirming it (check the digest first, then search). Use it only if confirmed, or if the post is an official announcement.
 
    Read the linked article (via the web-fetch agent) whenever the feed summary is too thin to write an accurate summary. Never fill gaps with guesses.
