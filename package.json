@@ -8,7 +8,8 @@
     "preview": "astro preview",
     "news": ".venv/bin/python scripts/fetch_news.py",
     "setup": "npm install && python3 -m venv .venv && .venv/bin/pip install -q -r scripts/requirements.txt",
-    "x": ".venv/bin/python scripts/fetch_x.py"
+    "x": ".venv/bin/python scripts/fetch_x.py",
+    "watchlist": ".venv/bin/python scripts/watchlist_check.py"
   },
   "type": "module",
   "dependencies": {

@@ -1,0 +1,748 @@
+# Watchlist: the people and organisations whose moves are news for Tech Calorie readers.
+#
+# Edit freely. For each entry you only need `name` and `website`; run
+#   npm run watchlist        (scripts/watchlist_check.py)
+# to fill in the rest: it checks the website, reads the X / LinkedIn / Bluesky links on the
+# organisation's own homepage, confirms the X handle exists (via X's public embed endpoint),
+# and finds blog/news RSS feeds. Fields it fills: status, x, linkedin, bluesky, feeds, checked.
+# Anything you set by hand is kept.
+#
+#   name:     official name, also matched in news text (whole words)
+#   aliases:  other names to match ("Sequoia India" for Peak XV); keep them specific
+#   website:  homepage
+#   type:     vc | angel-network | venture-debt | accelerator | founder | startup | lab
+#   x:        X handle without @. Saved for when the X API is connected; not read today.
+#
+# How the pipeline uses it (scripts/fetch_news.py):
+#   * stories that mention a watched name get a ranking boost and a "watch" tag in the digest
+#   * Google News is searched for the names (in batches) every run
+#   * any blog/news feeds found are read like other sources
+#
+# Starting list (Dec 2026): ~100 of the most active investors in Indian startups, assembled by
+# hand, not an official ranking. Add, remove and correct entries as you learn.
+
+entities:
+  - name: Peak XV Partners
+    aliases:
+    - Peak XV
+    - Sequoia India
+    website: https://www.peakxv.com
+    type: vc
+    status: ok
+    x: peakxvpartners
+    linkedin: https://www.linkedin.com/company/peakxvpartners
+    checked: '2026-12-12'
+  - name: Accel
+    aliases:
+    - Accel India
+    - Accel Atoms
+    website: https://www.accel.com
+    type: vc
+    status: ok
+    x: Accel
+    linkedin: https://www.linkedin.com/company/accel-vc
+    checked: '2026-12-12'
+  - name: Elevation Capital
+    website: https://elevationcapital.com
+    type: vc
+    status: ok
+    x: ElevCap
+    linkedin: https://www.linkedin.com/company/elevationcap
+    checked: '2026-12-12'
+  - name: Lightspeed India
+    aliases:
+    - Lightspeed Venture Partners
+    - Lightspeed India Partners
+    website: https://lsvp.com
+    type: vc
+    status: ok
+    x: lightspeedvp
+    linkedin: https://www.linkedin.com/company/lightspeed-venture-partners
+    checked: '2026-12-12'
+  - name: Nexus Venture Partners
+    website: https://nexusvp.com
+    type: vc
+    status: ok
+    x: nexusvp
+    linkedin: https://www.linkedin.com/company/nexus-venture-partners
+    checked: '2026-12-12'
+  - name: Z47
+    aliases:
+    - Matrix Partners India
+    website: https://z47.com
+    type: vc
+    status: ok
+    x: z47_vc
+    linkedin: https://www.linkedin.com/company/z47-vc
+    checked: '2026-12-12'
+  - name: Blume Ventures
+    website: https://blume.vc
+    type: vc
+    status: ok
+    x: BlumeVentures
+    linkedin: https://www.linkedin.com/company/blume-venture-advisors
+    checked: '2026-12-12'
+  - name: Kalaari Capital
+    website: https://www.kalaari.com
+    type: vc
+    status: ok
+    x: Kalaari
+    linkedin: https://www.linkedin.com/company/kalaari-capital
+    checked: '2026-12-12'
+  - name: Chiratae Ventures
+    website: https://www.chiratae.com
+    type: vc
+    status: 'website error: curl: curl: (56) The requested URL returned error: 403'
+    checked: '2026-12-12'
+  - name: Stellaris Venture Partners
+    aliases:
+    - Stellaris
+    website: https://stellarisvp.com
+    type: vc
+    status: ok
+    x: Stellaris_VP
+    linkedin: https://www.linkedin.com/company/stellaris-venture-partners
+    checked: '2026-12-12'
+  - name: 3one4 Capital
+    website: https://3one4capital.com
+    type: vc
+    status: ok
+    x: 3one4Capital
+    linkedin: https://www.linkedin.com/company/3one4-capital
+    checked: '2026-12-12'
+  - name: Prime Venture Partners
+    aliases:
+    - Prime VP
+    website: https://primevp.in
+    type: vc
+    status: ok
+    x_candidates:
+    - shripati
+    - gauravrnjn
+    - Mashru2
+    - TheSwamy
+    - amitsomani
+    linkedin: https://www.linkedin.com/company/prime-venture-partners
+    checked: '2026-12-12'
+  - name: Bessemer Venture Partners
+    aliases:
+    - Bessemer
+    website: https://www.bvp.com
+    type: vc
+    status: ok
+    x: BessemerVP
+    linkedin: https://www.linkedin.com/company/bessemer-venture-partners
+    checked: '2026-12-12'
+  - name: General Catalyst
+    aliases:
+    - Venture Highway
+    website: https://www.generalcatalyst.com
+    type: vc
+    status: ok
+    x: generalcatalyst
+    linkedin: https://www.linkedin.com/company/general-catalyst
+    checked: '2026-12-12'
+  - name: Lightrock India
+    aliases:
+    - Lightrock
+    website: https://www.lightrock.com
+    type: vc
+    status: ok
+    linkedin: https://www.linkedin.com/company/30629111
+    checked: '2026-12-12'
+  - name: Eight Roads Ventures
+    aliases:
+    - Eight Roads
+    website: https://eightroads.com
+    type: vc
+    status: ok
+    x_candidates:
+    - 8roadsventures
+    linkedin: https://www.linkedin.com/company/eight-roads
+    checked: '2026-12-12'
+  - name: A91 Partners
+    website: https://a91partners.com
+    type: vc
+    status: ok
+    x: A91Partners
+    linkedin: https://www.linkedin.com/company/a91partners
+    checked: '2026-12-12'
+  - name: Iron Pillar
+    website: https://www.ironpillar.com
+    type: vc
+    status: 'website error: curl: curl: (28) Connection timed out after 40005 milliseconds'
+    checked: '2026-12-12'
+  - name: Jungle Ventures
+    website: https://www.jungle.vc
+    type: vc
+    status: ok
+    x: jungleventures
+    linkedin: https://www.linkedin.com/company/jungle-ventures
+    checked: '2026-12-12'
+  - name: Beenext
+    website: https://www.beenext.com
+    type: vc
+    status: ok
+    x: beenextVC
+    linkedin: https://www.linkedin.com/company/beenext-pte--ltd
+    checked: '2026-12-12'
+  - name: Vertex Ventures
+    aliases:
+    - Vertex Ventures SEA & India
+    website: https://www.vertexventures.sg
+    type: vc
+    status: ok
+    x_candidates:
+    - ben_mathias
+    - piyushkb
+    - liugenping
+    - KanikaMayar
+    - AbhijitSGupta
+    - piyolpy
+    linkedin: https://www.linkedin.com/company/vertex-ventures-se-asia-india
+    checked: '2026-12-12'
+  - name: WestBridge Capital
+    website: https://www.westbridgecap.com
+    type: vc
+    status: ok
+    x: WestBridge_Cap
+    linkedin: https://www.linkedin.com/company/westbridgecapital
+    checked: '2026-12-12'
+  - name: Premji Invest
+    website: https://www.premjiinvest.com
+    type: vc
+    status: ok
+    x: PremjiInvest
+    linkedin: https://www.linkedin.com/company/premji-invest-us
+    checked: '2026-12-12'
+  - name: Multiples Alternate Asset Management
+    aliases:
+    - Multiples PE
+    website: https://www.multiplesequity.com
+    type: vc
+    status: 'website error: curl: curl: (92) HTTP/2 stream 1 was not closed cleanly: PROTOCOL_ERROR (err 1)'
+    checked: '2026-12-12'
+  - name: ChrysCapital
+    website: https://www.chryscapital.com
+    type: vc
+    status: ok
+    linkedin: https://www.linkedin.com/company/chryscapital
+    checked: '2026-12-12'
+  - name: Tiger Global
+    website: https://www.tigerglobal.com
+    type: vc
+    status: ok
+    linkedin: https://www.linkedin.com/company/tiger-global-management
+    checked: '2026-12-12'
+  - name: SoftBank Vision Fund
+    website: https://visionfund.com
+    type: vc
+    status: ok
+    checked: '2026-12-12'
+  - name: Prosus
+    aliases:
+    - Prosus Ventures
+    website: https://www.prosus.com
+    type: vc
+    status: ok
+    linkedin: https://www.linkedin.com/company/prosus
+    feeds:
+    - https://www.prosus.com/rss.xml
+    checked: '2026-12-12'
+  - name: Temasek
+    website: https://www.temasek.com.sg
+    type: vc
+    status: 'website error: HTTP Error 403: Forbidden'
+    checked: '2026-12-12'
+  - name: Qualcomm Ventures
+    website: https://www.qualcommventures.com
+    type: vc
+    status: ok
+    x: QualcommVenture
+    checked: '2026-12-12'
+  - name: Steadview Capital
+    website: https://www.steadview.com
+    type: vc
+    status: ok
+    linkedin: https://www.linkedin.com/company/steadview-capital
+    checked: '2026-12-12'
+  - name: Fundamentum Partnership
+    aliases:
+    - Fundamentum
+    website: https://fundamentum.vc
+    type: vc
+    status: ok
+    checked: '2026-12-12'
+  - name: Bertelsmann India Investments
+    website: https://www.bii.in
+    type: vc
+    status: 'website error: curl: curl: (60) SSL certificate problem: self signed certificate
+  
+      More details h'
+    checked: '2026-12-12'
+  - name: Leo Capital
+    website: https://leo.capital
+    type: vc
+    status: ok
+    linkedin: https://www.linkedin.com/company/leodotcapital
+    checked: '2026-12-12'
+  - name: Unbound
+    aliases:
+    - Unbound VC
+    website: https://www.unbound.vc
+    type: vc
+    status: ok
+    checked: '2026-12-12'
+  - name: Fireside Ventures
+    website: https://www.firesideventures.com
+    type: vc
+    status: ok
+    linkedin: https://www.linkedin.com/company/firesideventures
+    checked: '2026-12-12'
+  - name: Info Edge Ventures
+    website: https://www.infoedgeventures.in
+    type: vc
+    status: ok
+    checked: '2026-12-12'
+  - name: India Quotient
+    website: https://www.indiaquotient.in
+    type: vc
+    status: ok
+    x: IndiaQuotient
+    linkedin: https://www.linkedin.com/company/india-quotient
+    checked: '2026-12-12'
+  - name: Sauce.vc
+    aliases:
+    - Sauce VC
+    website: https://www.sauce.vc
+    type: vc
+    status: ok
+    x: SauceVc
+    linkedin: https://www.linkedin.com/company/sauce-vc
+    feeds:
+    - https://sauce.vc/feed/
+    checked: '2026-12-12'
+  - name: Better Capital
+    website: https://bettercapital.vc
+    type: vc
+    status: 'website error: curl: curl: (28) Operation timed out after 40005 milliseconds with 0 bytes recei'
+    checked: '2026-12-12'
+  - name: Titan Capital
+    website: https://titancapital.vc
+    type: vc
+    status: ok
+    x: TitanCapitalVC
+    linkedin: https://www.linkedin.com/company/titan-capital-vc
+    checked: '2026-12-12'
+  - name: Kae Capital
+    website: https://www.kae-capital.com
+    type: vc
+    status: ok
+    x: KaeCapital
+    linkedin: https://www.linkedin.com/company/kae-capital
+    checked: '2026-12-12'
+  - name: Speciale Invest
+    website: https://specialeinvest.com
+    type: vc
+    status: ok
+    x: SpecialeInvest
+    linkedin: https://www.linkedin.com/company/specialeinvest
+    feeds:
+    - https://www.specialeinvest.com/blog-feed.xml
+    checked: '2026-12-12'
+  - name: Endiya Partners
+    website: https://www.endiya.com
+    type: vc
+    status: ok
+    x: EndiyaVC
+    linkedin: https://www.linkedin.com/company/endiya-partners
+    checked: '2026-12-12'
+  - name: Ideaspring Capital
+    website: https://www.ideaspringcap.com
+    type: vc
+    status: ok
+    x: IdeaspringCap
+    linkedin: https://www.linkedin.com/company/ideaspring-capital
+    checked: '2026-12-12'
+  - name: Unicorn India Ventures
+    website: https://www.unicornivc.com
+    type: vc
+    status: ok
+    x: unicornindia
+    linkedin: https://www.linkedin.com/company/unicornivc
+    checked: '2026-12-12'
+  - name: Together Fund
+    website: https://www.together.fund
+    type: vc
+    status: ok
+    x: scaletogether
+    linkedin: https://www.linkedin.com/company/scaletogether
+    checked: '2026-12-12'
+  - name: Arkam Ventures
+    website: https://arkamventures.com
+    type: vc
+    status: ok
+    checked: '2026-12-12'
+  - name: WEH Ventures
+    website: https://www.wehventures.com
+    type: vc
+    status: ok
+    linkedin: https://www.linkedin.com/company/weh-ventures
+    checked: '2026-12-12'
+  - name: Whiteboard Capital
+    website: https://www.whiteboard.vc
+    type: vc
+    status: ok
+    checked: '2026-12-12'
+  - name: 100X.VC
+    website: https://www.100x.vc
+    type: vc
+    status: ok
+    checked: '2026-12-12'
+  - name: IvyCap Ventures
+    website: https://www.ivycapventures.com
+    type: vc
+    status: ok
+    x: IvyCapVentures
+    linkedin: https://www.linkedin.com/company/ivycap-ventures-private-limited
+    checked: '2026-12-12'
+  - name: Avaana Capital
+    website: https://www.avaanacapital.com
+    type: vc
+    status: ok
+    linkedin: https://www.linkedin.com/company/avaana-capital
+    checked: '2026-12-12'
+  - name: Omnivore
+    aliases:
+    - Omnivore VC
+    website: https://www.omnivore.vc
+    type: vc
+    status: ok
+    checked: '2026-12-12'
+  - name: Aavishkaar Capital
+    website: https://www.aavishkaarcapital.in
+    type: vc
+    status: ok
+    x: AavishkaarVC
+    linkedin: https://www.linkedin.com/company/aavishkaar
+    feeds:
+    - https://aavishkaarcapital.in/feed/
+    checked: '2026-12-12'
+  - name: Unitus Ventures
+    website: https://unitus.vc
+    type: vc
+    status: ok
+    checked: '2026-12-12'
+  - name: Ankur Capital
+    website: https://www.ankurcapital.com
+    type: vc
+    status: ok
+    x: ankurcapital
+    linkedin: https://www.linkedin.com/company/ankur-capital
+    checked: '2026-12-12'
+  - name: Lok Capital
+    website: https://www.lokcapital.com
+    type: vc
+    status: ok
+    x: lokcapital
+    linkedin: https://www.linkedin.com/company/lokcapital
+    checked: '2026-12-12'
+  - name: Bharat Innovation Fund
+    type: vc
+  - name: pi Ventures
+    website: https://www.piventures.in
+    type: vc
+    status: ok
+    x: piventures
+    linkedin: https://www.linkedin.com/company/pi-ventures
+    checked: '2026-12-12'
+  - name: Exfinity Venture Partners
+    website: https://www.exfinityventures.com
+    type: vc
+    status: ok
+    linkedin: https://www.linkedin.com/company/exfinity-venture-partners
+    checked: '2026-12-12'
+  - name: YourNest Venture Capital
+    aliases:
+    - YourNest
+    website: https://www.yournest.in
+    type: vc
+    status: ok
+    checked: '2026-12-12'
+  - name: Mela Ventures
+    website: https://www.melaventures.com
+    type: vc
+    status: ok
+    checked: '2026-12-12'
+  - name: Inventus Capital Partners
+    aliases:
+    - Inventus Capital
+    website: https://www.inventuscap.com
+    type: vc
+    status: ok
+    checked: '2026-12-12'
+  - name: Rainmatter
+    website: https://rainmatter.com
+    type: vc
+    status: ok
+    x: Rainmatterin
+    linkedin: https://www.linkedin.com/company/rainmatterin
+    checked: '2026-12-12'
+  - name: Huddle Ventures
+    website: https://www.huddle.work
+    type: vc
+    status: ok
+    linkedin: https://www.linkedin.com/company/huddleacceleration
+    checked: '2026-12-12'
+  - name: First Cheque
+    website: https://www.firstcheque.vc
+    type: vc
+    status: ok
+    x: firstcheque
+    linkedin: https://www.linkedin.com/company/firstcheque
+    checked: '2026-12-12'
+  - name: Gemba Capital
+    website: https://www.gembacapital.com
+    type: vc
+    status: 'website error: HTTP Error 403: Forbidden'
+    checked: '2026-12-12'
+  - name: Lumikai
+    website: https://www.lumikai.com
+    type: vc
+    status: ok
+    x: Lumikai
+    linkedin: https://www.linkedin.com/company/lumikai
+    checked: '2026-12-12'
+  - name: Axilor Ventures
+    website: https://www.axilor.com
+    type: vc
+    status: ok
+    x: Axilor_2025
+    linkedin: https://www.linkedin.com/company/medfin-health
+    checked: '2026-12-12'
+  - name: Ventureast
+    website: https://www.ventureast.net
+    type: vc
+    status: ok
+    x: Ventureast
+    linkedin: https://www.linkedin.com/company/ventureast
+    checked: '2026-12-12'
+  - name: Seafund
+    website: https://www.seafund.in
+    type: vc
+    status: ok
+    x: VCSEAFund
+    linkedin: https://www.linkedin.com/company/seafund
+    feeds:
+    - https://seafund.in/feed/
+    checked: '2026-12-12'
+  - name: Capital 2B
+    website: https://www.capital2b.in
+    type: vc
+    status: ok
+    checked: '2026-12-12'
+  - name: Physis Capital
+    website: https://www.physiscapital.com
+    type: vc
+    status: 'website error: HTTP Error 403: Forbidden'
+    checked: '2026-12-12'
+  - name: Bluehill.VC
+    aliases:
+    - Bluehill Capital
+    website: https://www.bluehill.vc
+    type: vc
+    status: ok
+    checked: '2026-12-12'
+  - name: Peer Capital
+    website: https://www.peercapital.in
+    type: vc
+    status: ok
+    x: PeerCapital_VC
+    linkedin: https://www.linkedin.com/company/peer-capital
+    checked: '2026-12-12'
+  - name: Rukam Capital
+    website: https://www.rukamcapital.com
+    type: vc
+    status: ok
+    x: CapitalRukam
+    linkedin: https://www.linkedin.com/company/rukam-capital
+    feeds:
+    - https://rukamcapital.com/feed/
+    checked: '2026-12-12'
+  - name: DSG Consumer Partners
+    website: https://www.dsgcp.com
+    type: vc
+    status: ok
+    x: DSGCP
+    linkedin: https://www.linkedin.com/company/dsg-consumer-partners
+    checked: '2026-12-12'
+  - name: Anicut Capital
+    website: https://www.anicutcapital.com
+    type: vc
+    status: ok
+    checked: '2026-12-12'
+  - name: Upsparks
+    website: https://www.upsparks.vc
+    type: vc
+    status: ok
+    checked: '2026-12-12'
+  - name: Anthill Ventures
+    website: https://www.anthillventures.com
+    type: vc
+    status: ok
+    x: AnthillVentures
+    linkedin: https://www.linkedin.com/company/anthill-ventures
+    checked: '2026-12-12'
+  - name: Saama Capital
+    website: https://www.saamacapital.com
+    type: vc
+    status: ok
+    checked: '2026-12-12'
+  - name: Orios Venture Partners
+    website: https://orios.capital
+    type: vc
+    status: ok
+    linkedin: https://www.linkedin.com/company/orios-venture-partners
+    checked: '2026-12-12'
+  - name: Equanimity Ventures
+    website: https://www.equanimity.vc
+    type: vc
+    status: 'website error: <urlopen error [Errno 61] Connection refused>'
+    checked: '2026-12-12'
+  - name: Artha Venture Fund
+    aliases:
+    - Artha Group
+    website: https://artha.vc
+    type: vc
+    status: ok
+    checked: '2026-12-12'
+  - name: Waterbridge Ventures
+    website: https://www.waterbridge.vc
+    type: vc
+    status: ok
+    linkedin: https://www.linkedin.com/company/waterbridgeventures
+    checked: '2026-12-12'
+  - name: Shastra VC
+    website: https://www.shastra.vc
+    type: vc
+    status: ok
+    x: ShastraVC
+    linkedin: https://www.linkedin.com/company/shastra-vc
+    checked: '2026-12-12'
+  - name: Elevar Equity
+    website: https://www.elevarequity.com
+    type: vc
+    status: ok
+    x: elevarequity
+    linkedin: https://www.linkedin.com/company/bytexl
+    feeds:
+    - https://www.elevarequity.com/feed
+    checked: '2026-12-12'
+  - name: Tanglin Venture Partners
+    website: https://www.tanglinvp.com
+    type: vc
+    status: ok
+    linkedin: https://www.linkedin.com/in/ravivenkatesh
+    checked: '2026-12-12'
+  - name: Inflexor Ventures
+    website: https://www.inflexor.vc
+    type: vc
+    status: ok
+    linkedin: https://www.linkedin.com/company/inflexor-ventures
+    checked: '2026-12-12'
+  - name: Kettleborough VC
+    website: https://www.kettleborough.vc
+    type: vc
+    status: ok
+    checked: '2026-12-12'
+  - name: Antler India
+    aliases:
+    - Antler
+    website: https://www.antler.co
+    type: accelerator
+    status: ok
+    x: AntlerGlobal
+    linkedin: https://www.linkedin.com/company/antlerglobal
+    feeds:
+    - https://www.antler.co/blog/rss.xml
+    checked: '2026-12-12'
+  - name: Trifecta Capital
+    website: https://www.trifectacapital.com
+    type: venture-debt
+    status: 'website error: curl: curl: (35) LibreSSL/3.3.6: error:1404B438:SSL routines:ST_CONNECT:tlsv1 al'
+    checked: '2026-12-12'
+  - name: Alteria Capital
+    website: https://www.alteriacapital.com
+    type: venture-debt
+    status: ok
+    x: AlteriaCap
+    linkedin: https://www.linkedin.com/company/alteria-capital-advisors-llp
+    checked: '2026-12-12'
+  - name: InnoVen Capital
+    website: https://www.innovencapital.com
+    type: venture-debt
+    status: ok
+    x: InnoVenCap_IN
+    linkedin: https://www.linkedin.com/company/innoven-capital-india-pvt--ltd-
+    checked: '2026-12-12'
+  - name: Stride Ventures
+    type: venture-debt
+  - name: BlackSoil
+    website: https://www.blacksoil.co.in
+    type: venture-debt
+    status: ok
+    checked: '2026-12-12'
+  - name: Indian Angel Network
+    website: https://www.indianangelnetwork.com
+    type: angel-network
+    status: ok
+    x: ianetwork
+    linkedin: https://www.linkedin.com/company/indian-angel-network
+    feeds:
+    - https://iangroup.vc/feed/
+    checked: '2026-12-12'
+  - name: Mumbai Angels
+    website: https://www.mumbaiangels.com
+    type: angel-network
+    status: 'website error: HTTP Error 403: Forbidden'
+    checked: '2026-12-12'
+  - name: Inflection Point Ventures
+    website: https://www.ipventures.in
+    type: angel-network
+    status: ok
+    linkedin: https://www.linkedin.com/company/ipventures
+    checked: '2026-12-12'
+  - name: Venture Catalysts
+    website: https://www.venturecatalysts.in
+    type: angel-network
+    status: ok
+    x_candidates:
+    - vcatsindia
+    linkedin: https://www.linkedin.com/company/venture-catalysts
+    checked: '2026-12-12'
+  - name: LetsVenture
+    website: https://www.letsventure.com
+    type: angel-network
+    status: ok
+    x: lvxventures
+    linkedin: https://www.linkedin.com/company/lvxventures
+    checked: '2026-12-12'
+  - name: Dexter Angels
+    website: https://www.dexterangels.com
+    type: angel-network
+    status: ok
+    x: DexterAngels
+    linkedin: https://www.linkedin.com/company/dexter-angels
+    checked: '2026-12-12'
+  - name: Faad Network
+    website: https://www.faad.in
+    type: angel-network
+    status: 'website error: curl: curl: (60) SSL: no alternative certificate subject name matches target hos'
+    checked: '2026-12-12'
+  - name: Ah! Ventures
+    website: https://www.ahventures.in
+    type: angel-network
+    status: ok
+    x: ahventures
+    linkedin: https://www.linkedin.com/company/ahventures
+    checked: '2026-12-12'
