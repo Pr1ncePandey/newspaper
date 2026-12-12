@@ -1,0 +1,93 @@
+---
+import Base from '../layouts/Base.astro';
+import { getIssues, parse, formatDate } from '../lib/issues';
+import { SITE } from '../site.config';
+
+const issues = (await getIssues()).map((entry) => ({ entry, parsed: parse(entry) }));
+const sectionLabels = [...new Set(issues.flatMap(({ parsed }) => parsed.sections.map((s) => s.meta.label)))];
+---
+<Base title="Archive" description={`Every issue of ${SITE.name}.`}>
+  <h1 class="page-title">Archive</h1>
+  <p class="page-lede">Every issue, newest first. Search the stories, or narrow them to one section.</p>
+
+  <form class="filters" role="search" onsubmit="return false">
+    <label>
+      <span class="mono">Search stories</span>
+      <input type="search" id="q" placeholder="A company, a person, a word" autocomplete="off" />
+    </label>
+    <label>
+      <span class="mono">Section</span>
+      <select id="sec">
+        <option value="">All sections</option>
+        {sectionLabels.map((l) => <option value={l}>{l}</option>)}
+      </select>
+    </label>
+  </form>
+  <p class="mono muted" id="count">{issues.length} issue{issues.length === 1 ? '' : 's'}</p>
+
+  {issues.map(({ entry, parsed }) => (
+    <section class="arch-issue" data-issue>
+      <a class="thumb" href={`/issues/${entry.id}/`} aria-label={`Issue ${entry.data.issue}`}>
+        <span class="thumb__paper">
+          <span class="wordmark wordmark--compact">{SITE.wordmark[0]}<span class="wordmark__slash">/</span>{SITE.wordmark[1]}</span>
+          <span class="thumb__dateline">No. {String(entry.data.issue).padStart(3, '0')} / {formatDate(entry.data.date, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+          <span class="thumb__cols">
+            <span class="thumb__lead">{parsed.lead.title}</span>
+            <span class="thumb__list">
+              {parsed.sections.flatMap((s) => s.stories.slice(0, 1)).slice(0, 4).map((st) => <span>{st.title}</span>)}
+            </span>
+          </span>
+        </span>
+        <span class="thumb__caption mono"><span>Issue {String(entry.data.issue).padStart(3, '0')}</span><span>{formatDate(entry.data.date, { day: 'numeric', month: 'short', year: 'numeric' })}</span></span>
+      </a>
+      <ul class="arch-list">
+        <li data-row data-section="The lead" data-text={`${parsed.lead.title} ${entry.data.summary}`.toLowerCase()}>
+          <span class="mono arch-list__sec">The lead</span>
+          <a href={`/issues/${entry.id}/`}>{parsed.lead.title}</a>
+          <span class="mono muted"></span>
+        </li>
+        {parsed.sections.flatMap((s) =>
+          s.stories.map((st) => (
+            <li data-row data-section={s.meta.label} data-text={`${st.title} ${st.dek}`.toLowerCase()}>
+              <span class="mono arch-list__sec">{s.meta.label}</span>
+              <a href={`/issues/${entry.id}/#${st.id}`}>{st.title}</a>
+              <span class="mono muted">{s.meta.scope ?? ''}</span>
+            </li>
+          )),
+        )}
+        {parsed.funding.map((r) => (
+          <li data-row data-section="Who raised" data-text={`${r.name} ${r.round} raised funding`.toLowerCase()}>
+            <span class="mono arch-list__sec">Who raised</span>
+            <a href={`/issues/${entry.id}/#funding-roundup`}>{r.name} raised {r.amount}</a>
+            <span class="mono muted">INDIA</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <script>
+    const q = document.querySelector<HTMLInputElement>('#q')!;
+    const sec = document.querySelector<HTMLSelectElement>('#sec')!;
+    const count = document.querySelector('#count')!;
+    function apply() {
+      const term = q.value.trim().toLowerCase();
+      let rows = 0;
+      let shownIssues = 0;
+      document.querySelectorAll<HTMLElement>('[data-issue]').forEach((issue) => {
+        let visible = 0;
+        issue.querySelectorAll<HTMLElement>('[data-row]').forEach((row) => {
+          const ok = (!term || row.dataset.text!.includes(term)) && (!sec.value || row.dataset.section === sec.value);
+          row.hidden = !ok;
+          if (ok) visible++;
+        });
+        issue.hidden = visible === 0;
+        rows += visible;
+        if (visible) shownIssues++;
+      });
+      count.textContent = term || sec.value ? `${rows} stor${rows === 1 ? 'y' : 'ies'} in ${shownIssues} issue${shownIssues === 1 ? '' : 's'}` : `${shownIssues} issue${shownIssues === 1 ? '' : 's'}`;
+    }
+    q.addEventListener('input', apply);
+    sec.addEventListener('change', apply);
+  </script>
+</Base>

@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config';
+---
+<Base title="About">
+  <h1 class="page-title">About</h1>
+  <p class="page-lede">{SITE.tagline}. Free to read, no account needed.</p>
+  <div class="prose about">
+    <p>
+      <strong>{SITE.name}</strong> is a free newspaper about Indian startups and AI. It comes out twice a week,
+      on Tuesday and Friday mornings. You don't need an account to read it.
+    </p>
+    <p>Every issue has:</p>
+    <ul>
+      <li><strong>The Lead</strong>: one original story with analysis and context, written for people building in India.</li>
+      <li><strong>AI</strong>: the most important AI news from around the world, plus what's happening in Indian AI.</li>
+      <li><strong>Funding Roundup</strong>: which Indian startups raised, how much, and from whom.</li>
+      <li><strong>Startup Pulse</strong>: Indian launches, acquisitions, layoffs and IPOs.</li>
+      <li><strong>Policy Watch</strong>: what the government and regulators are doing.</li>
+      <li><strong>Spotted on X</strong>: the most remarkable tech things we came across on X.</li>
+      <li><strong>One Thing to Read</strong> and <strong>Bookshelf</strong>: a long read and a book we recommend.</li>
+    </ul>
+    <p>
+      Curated stories are summarised in our own words and always link to the original publisher. Please read and
+      support their work.
+    </p>
+    <p>Follow along with the <a href="/rss.xml">RSS feed</a>.</p>
+  </div>
+</Base>
