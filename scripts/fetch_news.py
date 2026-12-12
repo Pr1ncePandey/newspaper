@@ -20,31 +20,24 @@ Usage:
 """
 
 import argparse
-import gzip
-import html
 import json
 import math
 import re
 import sys
-import threading
-import time
-import urllib.error
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from difflib import SequenceMatcher
 from pathlib import Path
 
-import feedparser
 import yaml
+
+from collectors import collect, load_env, url_key
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ROOT / "scripts" / "sources.yaml"
 ISSUES_DIR = ROOT / "src" / "content" / "issues"
 DRAFTS_DIR = ROOT / "drafts"
 IST = timezone(timedelta(hours=5, minutes=30))
-USER_AGENT = "Mozilla/5.0 (compatible; FoundersFeedReader/0.2; RSS reader)"
-MAX_ITEMS_PER_FEED = 60  # some feeds return hundreds; the newest 60 are plenty
 
 BUCKETS = [
     ("ai_global", "AI: Global"),
@@ -53,6 +46,7 @@ BUCKETS = [
     ("funding", "Funding rounds (India)"),
     ("policy", "Policy Watch (India)"),
     ("reads", "One Thing to Read: candidates"),
+    ("radar", "Builders' radar: trending models, papers, repos, launches"),
     ("roundups", "Weekly funding round-ups (for the total line)"),
 ]
 RAISE = re.compile(r"\b(raises?|raised|raising|secures?|secured|bags|nets|funding|invests?|invested|backs|"
@@ -88,56 +82,7 @@ def latest_issue_date():
     return latest
 
 
-GOOGLE_NEWS_LOCK = threading.Lock()
-
-
-def download(url):
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        body = resp.read()
-    if body[:2] == b"\x1f\x8b":  # some servers gzip without being asked
-        body = gzip.decompress(body)
-    return body
-
-
-def fetch(source):
-    try:
-        if "news.google.com" in source["url"]:
-            # Google News rate-limits bursts: one request at a time, spaced out, one retry on 429.
-            with GOOGLE_NEWS_LOCK:
-                time.sleep(1.5)
-                try:
-                    body = download(source["url"])
-                except urllib.error.HTTPError as exc:
-                    if exc.code != 429:
-                        raise
-                    time.sleep(10)
-                    body = download(source["url"])
-        else:
-            body = download(source["url"])
-        feed = feedparser.parse(body)
-        if not feed.entries and feed.bozo:
-            return source, [], "unparseable feed: %s" % feed.bozo_exception
-        return source, feed.entries[:MAX_ITEMS_PER_FEED], None
-    except Exception as exc:  # network errors, HTTP 403/404/429, timeouts
-        return source, [], str(exc)
-
-
 # ───────────────────────── text helpers ─────────────────────────
-
-def clean(text, limit=400):
-    text = re.sub(r"<[^>]+>", " ", text or "")
-    text = html.unescape(re.sub(r"\s+", " ", text)).strip()
-    return text if len(text) <= limit else text[: limit - 1].rsplit(" ", 1)[0] + "…"
-
-
-def entry_date(entry):
-    for key in ("published_parsed", "updated_parsed"):
-        t = entry.get(key)
-        if t:
-            return datetime(*t[:6], tzinfo=timezone.utc)
-    return None
-
 
 def padded(text):
     """Lowercase with spaces around, so keyword ' ai ' matches at the edges too."""
@@ -181,7 +126,8 @@ def same_story(a, b, df):
         return True
     # Names this period's news rarely mentions ("GPT-6.3", "Astra") identify a story; common ones
     # ("Nvidia", "OpenAI") don't, because many different stories share them.
-    rare = [n for n in names if df.get(n, 0) <= RARE_DF]
+    # Names with a version number ("gpt-6.3", "qwen4") pin down a story however often they appear.
+    rare = [n for n in names if df.get(n, 0) <= df.get("__rare__", RARE_DF) or re.search(r"[a-z]-?\d", n)]
     return len(rare) >= 2 or (len(rare) >= 1 and len(names) >= 3)
 
 
@@ -251,6 +197,8 @@ def classify(story, source, cfg):
         is_india = True  # dedicated Indian startup outlets: their startup stories are Indian
     if category == "analysis":
         return "reads", is_india
+    if category == "radar":
+        return "radar", is_india
     if is_india and re.search(cfg["_roundup_re"], story["title"], re.I) and (hits["funding"] or hits["startups"]):
         return "roundups", True
 
@@ -286,6 +234,7 @@ def rank(story, now):
     r += max(0.0, 2.0 - age_h / 48)                 # small freshness bonus
     if story["bucket"] == "policy" and (story["is_ai"] or story["is_startup"]):
         r += 4                                       # policy that touches AI or startups matters most
+    r += min(story["buzz"], 8.0)                  # attention on HN, Bluesky, Hugging Face, GitHub
     r -= 8.0 * len(story["noise"])
     return round(r, 1)
 
@@ -316,29 +265,23 @@ def main():
     else:
         since = latest_issue_date() or now - timedelta(days=4)
 
+    load_env()
     with ThreadPoolExecutor(max_workers=12) as pool:
-        results = list(pool.map(fetch, sources))
+        results = list(pool.map(lambda src: collect(src, since), sources))
 
     health, stories = [], []
-    for source, entries, error in results:
+    for source, items, error, skipped in results:
         kept = 0
-        for e in entries:
-            title = clean(e.get("title"), 300)
-            link = e.get("link")
-            published = entry_date(e)
+        for it in items:
+            title, link, published = it.get("title"), it.get("link"), it.get("published")
             if not title or not link or published is None:
                 continue
             if published < since or published > now + timedelta(hours=1):
                 continue
-            src = e.get("source")
-            publisher = src["title"] if src and src.get("title") else source["name"]
+            publisher = it.get("publisher") or source["name"]
             if publisher.lower() in excluded:
                 continue
-            if src:  # Google News appends " - Publisher" to titles
-                title = re.sub(r"\s+-\s+[^-]+$", "", title)
-            summary = clean(e.get("summary") or e.get("description"))
-            if summary.lower().startswith(title.lower()[:40]):
-                summary = ""  # Google News "summaries" just repeat the headline
+            summary = it.get("summary") or ""
             text = padded(title + " " + summary)
             hits = {g: matches(text, words) for g, words in keywords.items()}
             f = source.get("filter")
@@ -346,6 +289,9 @@ def main():
                 groups = list(keywords) if f is True else f
                 if not any(hits[g] for g in groups):
                     continue
+            social = []
+            if it.get("engagement_label"):
+                social.append({"label": it["engagement_label"], "link": it.get("discussion") or link})
             story = {
                 "title": title, "link": link, "publisher": publisher, "feeds": [source["name"]],
                 "published": published.astimezone(IST).isoformat(timespec="minutes"),
@@ -353,6 +299,8 @@ def main():
                 "relevance": sum(len(v) for v in hits.values()),
                 "noise": matches(text, cfg.get("noise", [])),
                 "amount_usd_mn": round_usd_mn(title, summary, mix["inr_per_usd"]),
+                "buzz": it.get("buzz") or 0.0, "social": social,
+                "is_social": bool(it.get("engagement_label")),
                 "_text": text,
             }
             story["bucket"], story["india"] = classify(story, source, cfg)
@@ -360,11 +308,11 @@ def main():
                 continue
             stories.append(story)
             kept += 1
-        health.append((source["name"], len(entries), kept, error))
+        health.append((source["name"], len(items), kept, "skipped: " + error if skipped else error))
 
     # Merge duplicates. The copy from the highest-weight source becomes primary;
     # the others become "also covered by". A story is Indian if any copy is.
-    df = {}
+    df = {"__rare__": max(RARE_DF, len(stories) // 60)}  # "rare" scales with how much news there is
     for s in stories:
         for e in entities(s["title"]):
             df[e] = df.get(e, 0) + 1
@@ -372,24 +320,39 @@ def main():
     for s in sorted(stories, key=lambda s: (-s["weight"], s["published"])):
         s["_key"], s["_ent"] = normalise_title(s["title"]), entities(s["title"])
         s["_tok"] = (set(s["_key"].split()) - STOPWORDS) | s["_ent"]
+        s["_url"] = url_key(s["link"])
         for m in merged:
-            if not (s["_tok"] & m["_tok"]):  # nothing in common: skip the slow comparison
-                continue
-            if m["bucket"] != "reads" and s["bucket"] != "reads" and same_story(s, m, df):
-                if s["publisher"] != m["publisher"] and s["publisher"] not in [c["publisher"] for c in m["also"]]:
-                    m["also"].append({"publisher": s["publisher"], "link": s["link"]})
-                if s["feeds"][0] not in m["feeds"]:
-                    m["feeds"].append(s["feeds"][0])
-                m["india"] = m["india"] or s["india_text"] or (s["india"] and not m["bucket"].startswith("ai"))
-                m["relevance"] = max(m["relevance"], s["relevance"])
-                m["amount_usd_mn"] = m["amount_usd_mn"] or s["amount_usd_mn"]
-                if not m["summary"] and s["summary"]:
-                    m["summary"] = s["summary"]
-                if m["bucket"] == "ai_global" and s["india_text"]:
-                    m["bucket"] = "ai_india"
-                break
+            same_link = s["_url"] and s["_url"] in m["_urls"]
+            if not same_link:
+                if not (s["_tok"] & m["_tok"]):  # nothing in common: skip the slow comparison
+                    continue
+                if "reads" in (m["bucket"], s["bucket"]) or "radar" in (m["bucket"], s["bucket"]):
+                    continue
+                if not same_story(s, m, df):
+                    continue
+            m["_urls"].add(s["_url"])
+            m["social"] += [x for x in s["social"] if x not in m["social"]]
+            m["buzz"] = round(m["buzz"] + s["buzz"], 2)
+            if m["is_social"] and not s["is_social"]:
+                # a news article beats a social post as the primary copy
+                for k in ("title", "link", "publisher", "summary", "weight", "bucket", "published"):
+                    m[k] = s[k]
+                m["is_social"] = False
+            elif not s["is_social"] and s["publisher"] != m["publisher"] and \
+                    s["publisher"] not in [c["publisher"] for c in m["also"]]:
+                m["also"].append({"publisher": s["publisher"], "link": s["link"]})
+            if s["feeds"][0] not in m["feeds"]:
+                m["feeds"].append(s["feeds"][0])
+            m["india"] = m["india"] or s["india_text"] or (s["india"] and not m["bucket"].startswith("ai"))
+            m["relevance"] = max(m["relevance"], s["relevance"])
+            m["amount_usd_mn"] = m["amount_usd_mn"] or s["amount_usd_mn"]
+            if not m["summary"] and s["summary"]:
+                m["summary"] = s["summary"]
+            if m["bucket"] == "ai_global" and s["india_text"]:
+                m["bucket"] = "ai_india"
+            break
         else:
-            merged.append(dict(s, also=[]))
+            merged.append(dict(s, also=[], _urls={s["_url"]}))
     for m in merged:
         # Prefer a direct publisher link over a news.google.com redirect when another outlet has one.
         if "news.google.com" in m["link"]:
@@ -398,7 +361,7 @@ def main():
                 m["also"].remove(direct)
                 m["also"].insert(0, {"publisher": m["publisher"], "link": m["link"]})
                 m["publisher"], m["link"] = direct["publisher"], direct["link"]
-        for k in ("_key", "_ent", "_tok", "_text", "hits"):
+        for k in ("_key", "_ent", "_tok", "_url", "_urls", "_text", "hits", "is_social"):
             m.pop(k, None)
         m["rank"] = rank(m, now)
     merged.sort(key=lambda m: -m["rank"])
@@ -425,6 +388,7 @@ def main():
         "funding": sorted(by["funding"][: mix["funding"]], key=lambda m: -(m["amount_usd_mn"] or 0)),
         "policy": top(by["policy"], mix["policy"]),
         "reads": top(by["reads"], mix["reads"], per_source=1),
+        "radar": top(by["radar"], mix.get("radar", 8)),
         "roundups": by["roundups"][:4],
     }
     picked = {id(m) for v in picks.values() for m in v}
@@ -445,6 +409,8 @@ def main():
                "  rank %s · %s%s · %d outlet%s%s  " % (
                    m["rank"], m["published"][:16].replace("T", " "), amt, 1 + len(m["also"]),
                    "" if not m["also"] else "s", " · also: " + also if also else "")]
+        if m["social"]:
+            out.append("  buzz: %s  " % " · ".join("[%s](%s)" % (x["label"], x["link"]) for x in m["social"][:4]))
         if m["summary"]:
             out.append("  > %s" % m["summary"])
         return out + [""]
