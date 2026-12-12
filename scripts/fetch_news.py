@@ -368,6 +368,27 @@ def main():
             break
         else:
             merged.append(dict(s, also=[], _urls={s["_url"]}))
+    # A firm's or lab's own post about a story the news covered (e.g. "Why we backed AtomCrest" next to
+    # "AtomCrest raises ₹10 Cr") lends the story its picture. Long reads and radar items never merge with
+    # news, so match them separately: the story's subject (the first name in its headline, e.g. "AtomCrest"
+    # in "AtomCrest raises…") must appear in the official post's headline and be rare in this period's news.
+    # Radar items (papers, repos) never lend: their cards only fit themselves.
+    rare_df = df.get("__rare__", RARE_DF)
+    lenders = [o for o in merged if o["image"] and o["bucket"] == "reads"]
+    # Words that ever appear in lowercase in a headline are ordinary words ("we", "back"), not names.
+    lowercase = {w for s in stories for w in re.findall(r"(?<![\w])[a-z][\w-]*", s["title"])}
+    for m in merged:
+        if m["image"] or m["bucket"] in ("reads", "radar", "roundups"):
+            continue
+        first = re.search(r"[A-Z][\w&.-]+", m["title"])
+        subject = first.group(0).lower().strip(".,") if first else ""
+        if not subject or subject in STOPWORDS or subject in lowercase or df.get(subject, 0) > rare_df:
+            continue
+        for o in lenders:
+            if re.search(r"(?<![\w])%s(?![\w])" % re.escape(subject), o["title"].lower()):
+                m["image"], m["image_credit"] = o["image"], o["image_credit"]
+                break
+
     for m in merged:
         # Prefer a direct publisher link over a news.google.com redirect when another outlet has one.
         if "news.google.com" in m["link"]:
