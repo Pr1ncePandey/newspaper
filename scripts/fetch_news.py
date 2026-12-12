@@ -31,7 +31,7 @@ from pathlib import Path
 
 import yaml
 
-from collectors import collect, load_env, url_key
+from collectors import collect, load_env, load_watchlist, url_key
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ROOT / "scripts" / "sources.yaml"
@@ -235,6 +235,8 @@ def rank(story, now):
     if story["bucket"] == "policy" and (story["is_ai"] or story["is_startup"]):
         r += 4                                       # policy that touches AI or startups matters most
     r += min(story["buzz"], 8.0)                  # attention on HN, Bluesky, Hugging Face, GitHub
+    if story["watch"]:
+        r += 3                                       # mentions someone on the watchlist
     r -= 8.0 * len(story["noise"])
     return round(r, 1)
 
@@ -252,6 +254,14 @@ def main():
     mix = cfg["mix"]
     keywords = cfg["keywords"]
     excluded = {x.lower() for x in cfg.get("exclude_publishers", [])}
+    # Watchlist names (and aliases) to tag and boost stories that mention them. Case-sensitive,
+    # whole words, so "Accel" doesn't match "accelerate".
+    watch_names = {}
+    for e in load_watchlist():
+        for n in [e["name"]] + list(e.get("aliases") or []):
+            watch_names[n] = e["name"]
+    watch_re = re.compile(r"(?<![\w])(%s)(?![\w])" % "|".join(
+        re.escape(n) for n in sorted(watch_names, key=len, reverse=True))) if watch_names else None
     words = sorted((re.escape(m) for m in cfg["india_markers"] if m != "₹"), key=len, reverse=True)
     cfg["_india_re"] = re.compile(r"₹|(?<![\w])(?:%s)(?![\w])" % "|".join(words), re.I)
     cfg["_roundup_re"] = "|".join(re.escape(x) for x in cfg.get("roundup_patterns", []))
@@ -301,6 +311,7 @@ def main():
                 "amount_usd_mn": round_usd_mn(title, summary, mix["inr_per_usd"]),
                 "buzz": it.get("buzz") or 0.0, "social": social,
                 "is_social": bool(it.get("engagement_label")),
+                "watch": sorted({watch_names[m] for m in watch_re.findall(title + " " + summary)}) if watch_re else [],
                 "_text": text,
             }
             story["bucket"], story["india"] = classify(story, source, cfg)
@@ -345,6 +356,7 @@ def main():
                 m["feeds"].append(s["feeds"][0])
             m["india"] = m["india"] or s["india_text"] or (s["india"] and not m["bucket"].startswith("ai"))
             m["relevance"] = max(m["relevance"], s["relevance"])
+            m["watch"] = sorted(set(m["watch"]) | set(s["watch"]))
             m["amount_usd_mn"] = m["amount_usd_mn"] or s["amount_usd_mn"]
             if not m["summary"] and s["summary"]:
                 m["summary"] = s["summary"]
@@ -409,6 +421,8 @@ def main():
                "  rank %s · %s%s · %d outlet%s%s  " % (
                    m["rank"], m["published"][:16].replace("T", " "), amt, 1 + len(m["also"]),
                    "" if not m["also"] else "s", " · also: " + also if also else "")]
+        if m["watch"]:
+            out.append("  watch: %s  " % ", ".join(m["watch"]))
         if m["social"]:
             out.append("  buzz: %s  " % " · ".join("[%s](%s)" % (x["label"], x["link"]) for x in m["social"][:4]))
         if m["summary"]:

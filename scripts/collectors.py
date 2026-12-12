@@ -18,6 +18,7 @@ import json
 import math
 import os
 import re
+import subprocess
 import threading
 import time
 import urllib.error
@@ -61,12 +62,29 @@ class _Redirect308(urllib.request.HTTPRedirectHandler):
 _opener = urllib.request.build_opener(_Redirect308)
 
 
+def _curl(url, headers, timeout):
+    """Fallback for sites the system Python can't talk to (old TLS library, slow servers)."""
+    cmd = ["curl", "-sSL", "--compressed", "--max-time", str(timeout * 2), "--fail"]
+    for k, v in headers.items():
+        cmd += ["-H", "%s: %s" % (k, v)]
+    return subprocess.run(cmd + [url], capture_output=True, check=True, timeout=timeout * 2 + 5).stdout
+
+
 def download(url, headers=None, data=None, timeout=20):
     h = {"User-Agent": USER_AGENT}
     h.update(headers or {})
     req = urllib.request.Request(url, headers=h, data=data)
-    with _opener.open(req, timeout=timeout) as resp:
-        body = resp.read()
+    try:
+        with _opener.open(req, timeout=timeout) as resp:
+            body = resp.read()
+    except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as exc:
+        retryable = "SSL" in str(exc) or "timed out" in str(exc) or "closed connection" in str(exc)
+        if data is not None or not retryable or isinstance(exc, urllib.error.HTTPError):
+            raise
+        try:
+            body = _curl(url, h, timeout)
+        except subprocess.CalledProcessError as cexc:
+            raise ValueError("curl: %s" % cexc.stderr.decode("utf-8", "replace").strip()[:100]) from exc
     if body[:2] == b"\x1f\x8b":  # some servers gzip without being asked
         body = gzip.decompress(body)
     return body
@@ -339,7 +357,57 @@ def collect_github(source, since):
     return items
 
 
+# ───────────────────────── Watchlist ─────────────────────────
+
+WATCHLIST = Path(__file__).resolve().parent / "watchlist.yaml"
+
+
+def load_watchlist():
+    import yaml  # local import: collectors otherwise only needs feedparser
+    if not WATCHLIST.exists():
+        return []
+    return (yaml.safe_load(WATCHLIST.read_text(encoding="utf-8")) or {}).get("entities", [])
+
+
+def collect_watchlist_news(source, since):
+    """Google News searches for watched names, a few names per query."""
+    names = [e["name"] for e in load_watchlist() if source.get("types") is None or e.get("type") in source["types"]]
+    context = source.get("context", "startup OR funding OR invests OR raises OR fund")
+    days = max(1, min(30, (datetime.now(timezone.utc) - since).days + 1))
+    size = source.get("batch", 8)
+    items, errors = [], []
+    for i in range(0, len(names), size):
+        q = "(%s) (%s) when:%dd" % (" OR ".join('"%s"' % n for n in names[i:i + size]), context, days)
+        url = "https://news.google.com/rss/search?" + urllib.parse.urlencode(
+            {"q": q, "hl": "en-IN", "gl": "IN", "ceid": "IN:en"})
+        try:
+            items += collect_rss({"url": url}, since)
+        except Exception as exc:
+            errors.append(str(exc))
+    if errors and not items:
+        raise ValueError("; ".join(errors)[:200])
+    return items
+
+
+def collect_watchlist_feeds(source, since):
+    """Blog/news feeds found on watched organisations' websites (see watchlist_check.py)."""
+    items, errors = [], []
+    for e in load_watchlist():
+        for url in e.get("feeds") or []:
+            try:
+                for it in collect_rss({"url": url}, since):
+                    it["publisher"] = it.get("publisher") or e["name"]
+                    items.append(it)
+            except Exception as exc:
+                errors.append("%s: %s" % (e["name"], exc))
+    if errors and not items:
+        raise ValueError("; ".join(errors)[:200])
+    return items
+
+
 COLLECTORS = {
+    "watchlist_news": collect_watchlist_news,
+    "watchlist_feeds": collect_watchlist_feeds,
     "rss": collect_rss,
     "hn": collect_hn,
     "bluesky": collect_bluesky,

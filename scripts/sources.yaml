@@ -1,7 +1,8 @@
 # News sources for Tech Calorie: RSS/Atom feeds and official public APIs only, no page scraping.
 #
 # Per source:
-#   type:     rss (default) | hn | bluesky | bluesky_search | hf_models | hf_papers | github
+#   type:     rss (default) | hn | bluesky | bluesky_search | hf_models | hf_papers | github |
+#             watchlist_news | watchlist_feeds
 #             (collectors live in scripts/collectors.py)
 #   scope:    india | global. Where the outlet is based. Each story's India-ness is detected from
 #             its text (see india_markers).
@@ -152,6 +153,11 @@ sources:
     weight: 1
     min_likes: 50
     queries: ["Indian startup", "India AI", "OpenAI", "Anthropic", "LLM"]
+
+  # ═════════════════ WATCHLIST (scripts/watchlist.yaml) ═════════════════
+  # ~100 Indian VCs and other investors. Stories mentioning them also get a ranking boost.
+  - { name: "Watchlist · news searches", type: watchlist_news, scope: india, category: startups, weight: 1, assume_india: true }
+  - { name: "Watchlist · blogs", type: watchlist_feeds, scope: india, category: analysis, weight: 2 }
 
   # ═════════════════ BUILDERS' RADAR (trending with builders) ═════════════════
   - { name: "Hugging Face · trending models", type: hf_models, scope: global, category: radar, weight: 1, limit: 15 }
