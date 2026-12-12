@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import IssueView from '../components/IssueView.astro';
+import { getIssues, parse } from '../lib/issues';
+
+const [latest] = await getIssues();
+const parsed = latest ? parse(latest) : undefined;
+---
+{latest && parsed ? (
+  <Base masthead="full" issue={latest.data} ticker={parsed.funding} sections={parsed.sections} description={latest.data.summary}>
+    <IssueView entry={latest} parsed={parsed} />
+  </Base>
+) : (
+  <Base masthead="full">
+    <p class="empty">The first issue is on its way.</p>
+  </Base>
+)}

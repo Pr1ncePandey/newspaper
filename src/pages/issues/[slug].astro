@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import IssueView from '../../components/IssueView.astro';
+import { getIssues, parse } from '../../lib/issues';
+
+export async function getStaticPaths() {
+  const issues = await getIssues();
+  return issues.map((entry, idx) => ({
+    params: { slug: entry.id },
+    props: { entry, newer: issues[idx - 1], older: issues[idx + 1] },
+  }));
+}
+const { entry, newer, older } = Astro.props;
+const parsed = parse(entry);
+---
+<Base
+  masthead="full"
+  title={`No. ${entry.data.issue}: ${entry.data.title}`}
+  description={entry.data.summary}
+  issue={entry.data}
+  ticker={parsed.funding}
+  sections={parsed.sections}
+>
+  <IssueView entry={entry} parsed={parsed} />
+  <nav class="pager" aria-label="Issue navigation">
+    {older ? <a href={`/issues/${older.id}/`}>← No. {older.data.issue}</a> : <span />}
+    <a href="/archive/">All issues</a>
+    {newer ? <a href={`/issues/${newer.id}/`}>No. {newer.data.issue} →</a> : <span />}
+  </nav>
+</Base>

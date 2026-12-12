@@ -1,0 +1,112 @@
+---
+import { Image } from 'astro:assets';
+import type { Issue } from '../lib/issues';
+import { formatDate } from '../lib/issues';
+import type { ParsedIssue, Section } from '../lib/parse-issue';
+import { SITE } from '../site.config';
+
+interface Props {
+  entry: Issue;
+  parsed: ParsedIssue;
+}
+const { entry, parsed } = Astro.props;
+const { lead, sections, funding } = parsed;
+const d = entry.data;
+const shortDate = formatDate(d.date, { day: 'numeric', month: 'short', year: 'numeric' });
+
+// "Also in this issue": the top stories of each section, in page order.
+const perSection: Record<string, number> = { 'ai-global': 2, 'startup-pulse': 2 };
+type IndexItem = { label: string; scope?: string; title: string; dek: string; href: string };
+const index: IndexItem[] = [];
+for (const s of sections) {
+  if (s.id.startsWith('funding') && funding.length) {
+    const top = funding[0];
+    index.push({
+      label: s.meta.label,
+      scope: s.meta.scope,
+      title: `${funding.length} rounds this issue, led by ${top.name} at ${top.amount}`,
+      dek: funding.slice(1, 4).map((r) => `${r.name} ${r.amount}`).join(' · '),
+      href: `#${s.id}`,
+    });
+    continue;
+  }
+  for (const st of s.stories.slice(0, perSection[s.id] ?? 1)) {
+    index.push({ label: s.meta.label, scope: s.meta.scope, title: st.title, dek: st.dek, href: `#${st.id}` });
+  }
+}
+
+const countLabel = (s: Section) => {
+  if (!s.count) return '';
+  if (s.id.startsWith('funding')) return `${s.count} round${s.count === 1 ? '' : 's'}`;
+  if (s.stories.length) return `${s.count} stor${s.count === 1 ? 'y' : 'ies'}`;
+  return `${s.count} item${s.count === 1 ? '' : 's'}`;
+};
+---
+<section id="front" class="front" data-section>
+  <article class="lead">
+    <span class="chip">The lead</span>
+    <h1 class="lead__title">{lead.title}</h1>
+    <div class="lead__dek" set:html={lead.dekHtml} />
+    <p class="byline">
+      <span>{SITE.desk}</span><span class="sep">/</span><time datetime={d.date.toISOString()}>{shortDate}</time><span class="sep">/</span><span>{lead.readMinutes} min read</span>
+      {d.draft && <span class="chip chip--accent">Draft</span>}
+    </p>
+    {d.image && (
+      <figure class="lead__figure">
+        <Image src={d.image} alt={d.imageAlt ?? ''} widths={[640, 960, 1280]} sizes="(max-width: 900px) 100vw, 640px" />
+        {d.imageCredit && <figcaption>{d.imageCredit}</figcaption>}
+      </figure>
+    )}
+    <div class="prose" set:html={lead.introHtml} />
+    {lead.moreHtml && (
+      <details class="more">
+        <summary><span class="more__open">Read more</span><span class="more__close">Show less</span></summary>
+        <div class="prose" set:html={lead.moreHtml} />
+      </details>
+    )}
+  </article>
+
+  <aside class="index" aria-label="Also in this issue">
+    <h2 class="index__title">Also in this issue</h2>
+    <ol>
+      {index.map((it) => (
+        <li>
+          <a href={it.href}>
+            <span class="index__meta"><span class="chip">{it.label}</span>{it.scope && <span class="mono">{it.scope}</span>}</span>
+            <span class="index__headline">{it.title}</span>
+            {it.dek && <span class="index__dek">{it.dek}</span>}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </aside>
+</section>
+
+<div class="rssbar">
+  <p>Get each new issue in your feed reader. <span class="muted">Free, and nothing else.</span></p>
+  <a href="/rss.xml" class="btn btn--ink">RSS feed</a>
+</div>
+
+{sections.map((s) => (
+  <section id={s.id} data-section class:list={['sec', `sec--${s.id}`, { 'sec--dark': s.meta.dark }]}>
+    <header class="sec__head">
+      <h2 class="sec__label">{s.meta.label}</h2>
+      {s.meta.intro && <p class="sec__intro">{s.meta.intro}</p>}
+      {countLabel(s) && <span class="chip">{countLabel(s)}</span>}
+    </header>
+
+    {s.preambleHtml && <div class:list={['prose', 'sec__body', { 'sec__body--table': s.id.startsWith('funding') }]} set:html={s.preambleHtml} />}
+
+    {s.stories.length > 0 && (
+      <div class:list={['stories', { 'stories--single': s.stories.length === 1 }]}>
+        {s.stories.map((st) => (
+          <article class="story" id={st.id}>
+            <h3 class="story__title">{st.link ? <a href={st.link}>{st.title}</a> : st.title}</h3>
+            <div class="prose" set:html={st.html} />
+          </article>
+        ))}
+      </div>
+    )}
+    {s.afterHtml && <div class="prose sec__after" set:html={s.afterHtml} />}
+  </section>
+))}
