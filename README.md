@@ -44,6 +44,9 @@ By hand: `npm run news`, read `drafts/news-<date>.md`, write the issue file, set
 ## Funding tracker
 `/funding/` collects every round from every published issue's Funding Roundup table into one searchable table, with the most active investors. Nothing to maintain: keep the table's five columns in order and it updates on each build.
 
+## Sharing, search and dark mode
+Each issue gets a social preview card (`/og/<date>.png`) that X, WhatsApp, LinkedIn and Reddit show when the link is shared, plus share buttons on the issue and every story. `/search/` searches every issue (Pagefind; built by `npm run build`, so use `npm run build && npm run preview` to try it locally). The site follows the reader's light or dark setting.
+
 ## Pictures
 Stories can carry a picture from the official source of the news (the company's or lab's own post, GitHub and Hugging Face cards), never news-outlet or agency photos. The digest shows an `image:` line where one is available. See "Pictures" in CLAUDE.md.
 

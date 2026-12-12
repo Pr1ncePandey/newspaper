@@ -7,7 +7,7 @@ import '@fontsource/ibm-plex-mono/500.css';
 import '../styles/global.css';
 import Wordmark from '../components/Wordmark.astro';
 import { SITE } from '../site.config';
-import type { FundingRow, Section } from '../lib/parse-issue';
+import type { Section } from '../lib/parse-issue';
 import { formatDate } from '../lib/issues';
 
 interface Props {
@@ -15,10 +15,31 @@ interface Props {
   description?: string;
   masthead?: 'full' | 'compact';
   issue?: { issue: number; date: Date; draft?: boolean };
-  ticker?: FundingRow[];
   sections?: Section[];
+  ogImage?: string; // path of the social preview card
+  covers?: string; // coverage window for the dateline
+  readMinutes?: number; // whole issue
+  jsonLd?: Record<string, unknown>;
 }
-const { title, description = SITE.description, masthead = 'compact', issue, ticker = [], sections = [] } = Astro.props;
+const {
+  title,
+  description = SITE.description,
+  masthead = 'compact',
+  issue,
+  sections = [],
+  ogImage = '/og/default.png',
+  covers,
+  readMinutes,
+  jsonLd,
+} = Astro.props;
+const ogUrl = new URL(ogImage, Astro.site);
+const siteLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE.name,
+  description: SITE.description,
+  url: new URL('/', Astro.site).href,
+};
 const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name}: ${SITE.tagline}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname;
@@ -26,6 +47,7 @@ const links = [
   { href: '/', label: "Today's issue" },
   { href: '/archive/', label: 'Archive' },
   { href: '/funding/', label: 'Funding' },
+  { href: '/search/', label: 'Search' },
   { href: '/about/', label: 'About' },
 ];
 const issueNo = issue ? String(issue.issue).padStart(3, '0') : '';
@@ -37,17 +59,29 @@ const issueNo = issue ? String(issue.issue).padStart(3, '0') : '';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#f4efe3" />
+    <meta name="theme-color" content="#f4efe3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121a14" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/icon-180.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={issue ? 'article' : 'website'} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:site_name" content={SITE.name} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title ?? SITE.tagline} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogUrl} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd ?? siteLd)} />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -61,6 +95,8 @@ const issueNo = issue ? String(issue.issue).padStart(3, '0') : '';
         <div class="dateline">
           <span>
             {issue && <>No. {issueNo} <span class="sep">/</span> {formatDate(issue.date)}</>}
+            {covers && <><span class="sep">/</span> <span class="dateline__covers">Covers {covers}</span></>}
+            {readMinutes && <><span class="sep">/</span> {readMinutes} min read</>}
             {issue?.draft && <span class="chip">Draft</span>}
           </span>
           <span class="dateline__tags">{SITE.tags.join(' · ')}</span>
@@ -75,26 +111,6 @@ const issueNo = issue ? String(issue.issue).padStart(3, '0') : '';
       </header>
     )}
 
-    {ticker.length > 0 && (
-      <div class="ticker wrap" aria-label="Funding rounds in this issue">
-        <span class="ticker__label">This issue</span>
-        <input type="checkbox" id="ticker-pause" class="ticker__toggle" />
-        <div class="ticker__viewport">
-          <div class="ticker__track">
-            {[0, 1].map((copy) => (
-              <ul aria-hidden={copy === 1 ? 'true' : undefined}>
-                {ticker.map((r) => (
-                  <li>
-                    <strong>{r.name}</strong> raised <em>{r.amount}</em>{r.round && r.round !== '—' && <> · {r.round}</>}
-                  </li>
-                ))}
-              </ul>
-            ))}
-          </div>
-        </div>
-        <label for="ticker-pause" class="ticker__pause"><span class="when-running">❚❚ Pause</span><span class="when-paused">▶ Play</span></label>
-      </div>
-    )}
 
     {sections.length > 0 && (
       <nav class="secnav" aria-label="Sections">
@@ -118,6 +134,7 @@ const issueNo = issue ? String(issue.issue).padStart(3, '0') : '';
         <a href="/">Today's issue</a>
         <a href="/archive/">Archive</a>
         <a href="/funding/">Funding</a>
+        <a href="/search/">Search</a>
         <a href="/about/">About</a>
         <a href="/rss.xml">RSS</a>
       </nav>

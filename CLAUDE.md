@@ -13,10 +13,14 @@ A free, twice-weekly online newspaper about **Indian startups and AI**, open to 
 - `scripts/fetch_x.py`: reads `inbox/x.md` and pulls each post's text through X's public oEmbed endpoint into `drafts/x-<date>.md`. No login or API key needed. Never scrape x.com pages.
 - `inbox/books.md`: the editor's queue of book recommendations.
 - `.claude/skills/new-issue/`: the `/new-issue` workflow.
-- Front end: `src/lib/parse-issue.ts` splits an issue into the Lead, `##` sections and `###` stories. `src/components/IssueView.astro` lays them out (front page with the "Also in this issue" index, then sections), and `src/layouts/Base.astro` holds the masthead, funding ticker (built from the Funding Roundup table) and sticky section nav. Section labels and intros come from `SECTIONS` in `src/site.config.ts`, keyed by the exact `##` heading text, so keep the headings exactly as written below. Styles: `src/styles/global.css`.
+- Front end: `src/lib/parse-issue.ts` splits an issue into the Lead, `##` sections and `###` stories. `src/components/IssueView.astro` lays them out (front page with the "Also in this issue" index, then sections), and `src/layouts/Base.astro` holds the masthead, dateline and sticky section nav. Section labels and intros come from `SECTIONS` in `src/site.config.ts`, keyed by the exact `##` heading text, so keep the headings exactly as written below. Styles: `src/styles/global.css`.
 - `src/pages/funding.astro` + `src/lib/funding.ts`: the funding tracker at `/funding/`, built from every published issue's Funding Roundup table (search, round filter, most active investors). It reads the table's five columns, so keep them in order. ₹ is converted at `INR_PER_USD` in `src/site.config.ts` for totals and sorting only.
 - Pictures (optional, see "Pictures" below). Lead: `image:` plus `imageAlt` and `imageCredit` in the frontmatter, either `./images/<file>` (file in `src/content/issues/images/`) or an https URL. Story: a line right under the `###` headline, `![Alt text](https://url "Image: Credit")`; it renders as a credited figure and removes itself if the link breaks.
 - Metrics: Cloudflare Web Analytics, switched on in the Pages project (no code, no cookies). RSS stays as a quiet footer link.
+- Sharing and discovery: each issue gets a social preview card at `/og/<date>.png` (`src/lib/og.ts`, drawn at build time from the Lead headline), schema.org NewsArticle data, share buttons (issue and per story) and app icons (`/icon-*.png`, `public/site.webmanifest`).
+- Search: `/search/` uses Pagefind. `npm run build` runs `astro build` then indexes `dist/`, so search works on the built site and `npm run preview`, not in `npm run dev`. Only the permanent issue pages are indexed.
+- Dark mode follows the reader's system setting: colours are CSS variables in `src/styles/global.css` (use `--panel`, `--card`, `--on-accent` rather than hard-coded colours).
+- Funding tables automatically show "≈ $X Mn" under ₹ amounts, converted at `INR_PER_USD`, with a note under the table. Write amounts as reported; never type the $ conversion yourself.
 
 ## Commands
 - `npm run news` collects stories since the last published issue (`-- --days 4` or `-- --since 2026-12-08` to override)
@@ -65,6 +69,10 @@ issue: 2
 date: 2026-12-15T08:00:00+05:30
 title: "Headline of The Lead"
 summary: "1–2 sentences for archive, RSS and link previews: the Lead plus the biggest other story."
+tldr:        # "The 60-second issue": 5 one-line bullets covering the whole issue
+  - "..."
+covers: "Fri 11 – Mon 14 Dec"   # optional: the dateline works this out from the previous issue
 draft: true   # set false to publish
 ---
 ```
+- `tldr`: five bullets, each one sentence (two at most), covering the Lead and the biggest stories. Only facts already in the issue, same rules as everywhere else. Write them last.

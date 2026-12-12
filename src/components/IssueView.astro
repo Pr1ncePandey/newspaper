@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import { marked } from 'marked';
 import type { Issue } from '../lib/issues';
 import { formatDate } from '../lib/issues';
 import type { ParsedIssue, Section } from '../lib/parse-issue';
@@ -8,8 +9,19 @@ import { SITE } from '../site.config';
 interface Props {
   entry: Issue;
   parsed: ParsedIssue;
+  searchable?: boolean; // index this copy for site search (the permanent issue page, not the home page)
 }
-const { entry, parsed } = Astro.props;
+const { entry, parsed, searchable = false } = Astro.props;
+const permalink = new URL(`/issues/${entry.id}/`, Astro.site).href;
+const shareText = `${entry.data.title} · ${SITE.name}`;
+const enc = encodeURIComponent;
+const shareLinks = [
+  { label: 'WhatsApp', href: `https://wa.me/?text=${enc(`${shareText} ${permalink}`)}` },
+  { label: 'X', href: `https://x.com/intent/post?text=${enc(shareText)}&url=${enc(permalink)}` },
+  { label: 'LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${enc(permalink)}` },
+  { label: 'Reddit', href: `https://www.reddit.com/submit?url=${enc(permalink)}&title=${enc(entry.data.title)}` },
+];
+const tldr = (entry.data.tldr ?? []).map((t) => marked.parseInline(t, { async: false }) as string);
 const { lead, sections, funding } = parsed;
 const d = entry.data;
 const shortDate = formatDate(d.date, { day: 'numeric', month: 'short', year: 'numeric' });
@@ -42,10 +54,18 @@ const countLabel = (s: Section) => {
   return `${s.count} item${s.count === 1 ? '' : 's'}`;
 };
 ---
+<div data-pagefind-body={searchable ? '' : undefined} data-pagefind-meta={searchable ? `title:No. ${d.issue}: ${d.title}` : undefined}>
+{tldr.length > 0 && (
+  <section class="tldr" aria-labelledby="tldr-title" data-pagefind-ignore>
+    <h2 id="tldr-title" class="tldr__title">The 60-second issue</h2>
+    <ul>{tldr.map((t) => <li set:html={t} />)}</ul>
+  </section>
+)}
+
 <section id="front" class="front" data-section>
   <article class="lead">
     <span class="chip">The lead</span>
-    <h1 class="lead__title">{lead.title}</h1>
+    <h1 class="lead__title" id="the-lead">{lead.title}</h1>
     <div class="lead__dek" set:html={lead.dekHtml} />
     <p class="byline">
       <span>{SITE.desk}</span><span class="sep">/</span><time datetime={d.date.toISOString()}>{shortDate}</time><span class="sep">/</span><span>{lead.readMinutes} min read</span>
@@ -61,16 +81,15 @@ const countLabel = (s: Section) => {
         {d.imageCredit && <figcaption>{d.imageCredit}</figcaption>}
       </figure>
     )}
-    <div class="prose" set:html={lead.introHtml} />
-    {lead.moreHtml && (
-      <details class="more">
-        <summary><span class="more__open">Read more</span><span class="more__close">Show less</span></summary>
-        <div class="prose" set:html={lead.moreHtml} />
-      </details>
-    )}
+    <div class="prose" set:html={lead.introHtml + lead.moreHtml} />
+    <div class="sharebar" data-pagefind-ignore>
+      <span class="mono">Share this issue</span>
+      {shareLinks.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
+      <button type="button" class="share-copy" data-url={permalink}>Copy link</button>
+    </div>
   </article>
 
-  <aside class="index" aria-label="Also in this issue">
+  <aside class="index" aria-label="Also in this issue" data-pagefind-ignore>
     <h2 class="index__title">Also in this issue</h2>
     <ol>
       {index.map((it) => (
@@ -90,9 +109,9 @@ const countLabel = (s: Section) => {
 {sections.map((s) => (
   <section id={s.id} data-section class:list={['sec', `sec--${s.id}`, { 'sec--dark': s.meta.dark }]}>
     <header class="sec__head">
-      <h2 class="sec__label">{s.meta.label}</h2>
+      <h2 class="sec__label" id={`${s.id}-heading`}>{s.meta.label}</h2>
       {s.meta.intro && <p class="sec__intro">{s.meta.intro}</p>}
-      {countLabel(s) && <span class="chip">{countLabel(s)}</span>}
+      {countLabel(s) && <span class="chip" data-pagefind-ignore>{countLabel(s)}</span>}
     </header>
 
     {s.preambleHtml && <div class:list={['prose', 'sec__body', { 'sec__body--table': s.id.startsWith('funding') }]} set:html={s.preambleHtml} />}
@@ -100,9 +119,10 @@ const countLabel = (s: Section) => {
     {s.stories.length > 0 && (
       <div class:list={['stories', { 'stories--single': s.stories.length === 1 }]}>
         {s.stories.map((st) => (
-          <article class="story" id={st.id}>
-            <h3 class="story__title">{st.link ? <a href={st.link}>{st.title}</a> : st.title}</h3>
+          <article class="story">
+            <h3 class="story__title" id={st.id}>{st.link ? <a href={st.link}>{st.title}</a> : st.title}</h3>
             <div class="prose" set:html={st.html} />
+            <button type="button" class="story__share" data-pagefind-ignore data-url={`${permalink}#${st.id}`} data-title={st.title}>Share</button>
           </article>
         ))}
       </div>
@@ -110,3 +130,25 @@ const countLabel = (s: Section) => {
     {s.afterHtml && <div class="prose sec__after" set:html={s.afterHtml} />}
   </section>
 ))}
+</div>
+
+<script>
+  // Share: the phone's share sheet where there is one, otherwise copy the link.
+  async function share(btn: HTMLButtonElement, url: string, title?: string) {
+    if (title && navigator.share) {
+      try {
+        await navigator.share({ title, url });
+        return;
+      } catch {
+        return; // cancelled
+      }
+    }
+    await navigator.clipboard.writeText(url);
+    const label = btn.textContent;
+    btn.textContent = 'Link copied';
+    setTimeout(() => (btn.textContent = label), 1600);
+  }
+  document.querySelectorAll<HTMLButtonElement>('.story__share, .share-copy').forEach((btn) =>
+    btn.addEventListener('click', () => share(btn, btn.dataset.url!, btn.dataset.title)),
+  );
+</script>

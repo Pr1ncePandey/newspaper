@@ -19,7 +19,7 @@ Follow `CLAUDE.md` for the editorial mix, section format and rules. Steps:
    Read the linked article (via the web-fetch agent) whenever the feed summary is too thin to write an accurate summary. Never fill gaps with guesses.
 4. **Propose The Lead.** Before writing it, give the user 2–3 candidate angles, one line each with the stories each angle would connect, and ask which they want, or whether they'll write it themselves. If the user said to go ahead without asking, pick the strongest angle.
 5. **Pictures.** Where the digest shows an `image:` line for a chosen story, you may add it under the headline as `![Alt](url "Image: Credit")`, following "Pictures" in CLAUDE.md (the Lead and at most one or two per section). Never add pictures from news outlets.
-6. **Write the issue** with `draft: true`, following the section order and format in CLAUDE.md exactly. Leave out empty optional sections (AI: India, Policy Watch, Spotted on X, Bookshelf).
+6. **Write the issue** with `draft: true`, following the section order and format in CLAUDE.md exactly. Leave out empty optional sections (AI: India, Policy Watch, Spotted on X, Bookshelf). Then write the `tldr` frontmatter ("The 60-second issue"): five one-line bullets drawn only from what the issue says.
 7. **Check it.** Run `npm run build`. It must pass. Then show the user a short summary: the Lead headline, story counts per section (with the global/Indian AI split), anything marked unconfirmed, and the preview command (`npm run dev`, then open /issues/<date>/).
 8. **Publish only when the user says so:**
    - set `draft: false` and run `npm run build` again

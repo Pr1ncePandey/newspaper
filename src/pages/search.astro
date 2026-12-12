@@ -1,0 +1,26 @@
+---
+// Site search across every issue. The index is built after `astro build` by Pagefind
+// (see the "build" script), so search works on the built site and `npm run preview`, not in `npm run dev`.
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config';
+---
+<Base title="Search" description={`Search every issue of ${SITE.name}.`}>
+  <h1 class="page-title">Search</h1>
+  <p class="page-lede">Every story, round and recommendation from every issue.</p>
+  <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+  <div id="search" class="search"></div>
+  <noscript><p>Search needs JavaScript. The <a href="/archive/">archive</a> lists every issue.</p></noscript>
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    window.addEventListener('DOMContentLoaded', () => {
+      if (!window.PagefindUI) {
+        document.getElementById('search').innerHTML =
+          '<p class="muted">Search is built with the site: run <code>npm run build</code>, then <code>npm run preview</code>.</p>';
+        return;
+      }
+      const ui = new PagefindUI({ element: '#search', showSubResults: true, showImages: false, resetStyles: false });
+      const q = new URLSearchParams(location.search).get('q');
+      if (q) ui.triggerSearch(q);
+    });
+  </script>
+</Base>

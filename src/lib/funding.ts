@@ -1,7 +1,8 @@
 // Every round from every published issue's Funding Roundup table, for the /funding page.
 import { getIssues, parse } from './issues';
 import type { FundingRow } from './parse-issue';
-import { INR_PER_USD } from '../site.config';
+import { toUsdMn } from './money';
+export { formatUsdMn, isRupees } from './money';
 
 export interface Round extends FundingRow {
   issue: number;
@@ -10,21 +11,6 @@ export interface Round extends FundingRow {
   usdMn: number | null; // for sorting and totals only; ₹ converted at INR_PER_USD
   stage: string; // normalised round for the filter
   investorList: string[];
-}
-
-/** "$100 Mn", "$2.25 Bn", "₹250 Cr", "₹25 lakh", "$10 Mn+" → millions of US dollars. */
-export function toUsdMn(amount: string): number | null {
-  const m = amount.replace(/,/g, '').match(/(₹|\$|Rs\.?|INR|USD)\s*([\d.]+)\s*(Bn|Mn|Cr|crore|lakh|L|K)?/i);
-  if (!m) return null;
-  const n = parseFloat(m[2]);
-  if (!isFinite(n)) return null;
-  const inr = /₹|Rs|INR/i.test(m[1]);
-  const unit = (m[3] ?? '').toLowerCase();
-  if (inr) {
-    const rupees = n * (unit === 'cr' || unit === 'crore' ? 1e7 : unit === 'lakh' || unit === 'l' ? 1e5 : 1);
-    return rupees / INR_PER_USD / 1e6;
-  }
-  return n * (unit === 'bn' ? 1000 : unit === 'k' ? 0.001 : unit === 'mn' ? 1 : 1e-6);
 }
 
 export function stageOf(round: string): string {
@@ -71,8 +57,4 @@ export function tally<T>(items: T[], keys: (t: T) => string[]): [string, number]
   const counts = new Map<string, number>();
   for (const it of items) for (const k of new Set(keys(it))) counts.set(k, (counts.get(k) ?? 0) + 1);
   return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-}
-
-export function formatUsdMn(n: number): string {
-  return n >= 1000 ? `$${(n / 1000).toFixed(2).replace(/\.?0+$/, '')} Bn` : `$${n >= 10 ? Math.round(n) : n.toFixed(1)} Mn`;
 }

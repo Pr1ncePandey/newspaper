@@ -1,8 +1,9 @@
 // Splits an issue's Markdown into the pieces the newspaper layout needs: the Lead,
-// sections (## headings), stories (### headings) and funding rows for the ticker.
+// sections (## headings), stories (### headings) and funding rows (front-page index, /funding).
 // The Markdown format itself is documented in CLAUDE.md.
 import { Marked } from 'marked';
 import { sectionMeta, type SectionMeta } from '../site.config';
+import { formatUsdMn, isRupees, toUsdMn, INR_PER_USD } from './money';
 
 const md = new Marked({ gfm: true });
 
@@ -45,6 +46,7 @@ export interface ParsedIssue {
   lead: Lead;
   sections: Section[];
   funding: FundingRow[];
+  readMinutes: number; // whole issue
 }
 
 export function slugify(text: string): string {
@@ -139,6 +141,30 @@ function parseFunding(markdown: string): FundingRow[] {
   return rows;
 }
 
+/** Funding table: add an approximate $ figure after each ₹ amount, and a note on the rate under the table. */
+function withDollars(markdown: string): string {
+  let converted = false;
+  const lines = markdown.split('\n');
+  let row = 0;
+  const out = lines.map((line) => {
+    if (!line.trim().startsWith('|')) return line;
+    row++;
+    if (row <= 2) return line; // header and |---| separator
+    const cells = line.split('|');
+    const amount = cells[2] ?? '';
+    const usd = isRupees(amount) ? toUsdMn(amount) : null;
+    if (usd === null) return line;
+    converted = true;
+    cells[2] = ` ${amount.trim()} <span class="fx">≈ ${formatUsdMn(usd)}</span> `;
+    return cells.join('|');
+  });
+  if (!converted) return markdown;
+  // the note goes right after the table's last row
+  const last = out.map((l) => l.trim().startsWith('|')).lastIndexOf(true);
+  out.splice(last + 1, 0, '', `<p class="fx-note">≈ $ converts ₹ at ₹${INR_PER_USD}/$, for comparison only.</p>`);
+  return out.join('\n');
+}
+
 function parseSection(chunk: string): Section {
   const newline = chunk.indexOf('\n');
   const name = (newline === -1 ? chunk : chunk.slice(0, newline)).trim();
@@ -167,7 +193,7 @@ function parseSection(chunk: string): Section {
     id: slugify(name),
     name,
     meta: sectionMeta(name),
-    preambleHtml: render(preamble),
+    preambleHtml: render(/^Funding/i.test(name) ? withDollars(preamble) : preamble),
     stories,
     afterHtml,
     count: stories.length || rows || bullets,
@@ -178,5 +204,11 @@ export function parseIssue(body: string): ParsedIssue {
   const [leadChunk, ...sectionChunks] = body.split(/^## /m);
   const sections = sectionChunks.map(parseSection);
   const fundingChunk = sectionChunks.find((c) => /^Funding/i.test(c.trim())) ?? '';
-  return { lead: parseLead(leadChunk), sections, funding: parseFunding(fundingChunk) };
+  const words = plain(body).split(' ').length;
+  return {
+    lead: parseLead(leadChunk),
+    sections,
+    funding: parseFunding(fundingChunk),
+    readMinutes: Math.max(1, Math.round(words / 230)),
+  };
 }

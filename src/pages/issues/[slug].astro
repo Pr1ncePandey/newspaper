@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import IssueView from '../../components/IssueView.astro';
-import { getIssues, parse } from '../../lib/issues';
+import { getIssues, parse, coverage, articleLd } from '../../lib/issues';
 
 export async function getStaticPaths() {
   const issues = await getIssues();
@@ -18,10 +18,13 @@ const parsed = parse(entry);
   title={`No. ${entry.data.issue}: ${entry.data.title}`}
   description={entry.data.summary}
   issue={entry.data}
-  ticker={parsed.funding}
   sections={parsed.sections}
+  ogImage={`/og/${entry.id}.png`}
+  covers={coverage(entry, older)}
+  readMinutes={parsed.readMinutes}
+  jsonLd={articleLd(entry, Astro.site!)}
 >
-  <IssueView entry={entry} parsed={parsed} />
+  <IssueView entry={entry} parsed={parsed} searchable />
   <nav class="pager" aria-label="Issue navigation">
     {older ? <a href={`/issues/${older.id}/`}>← No. {older.data.issue}</a> : <span />}
     <a href="/archive/">All issues</a>

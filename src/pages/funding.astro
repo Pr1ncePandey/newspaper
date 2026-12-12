@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { getRounds, tally, formatUsdMn, STAGE_ORDER } from '../lib/funding';
+import { getRounds, tally, formatUsdMn, isRupees, STAGE_ORDER } from '../lib/funding';
 import { formatDate } from '../lib/issues';
 import { INR_PER_USD, SITE } from '../site.config';
 
@@ -82,7 +82,7 @@ const dash = (t: string) => (t && t !== '—' ? t : '—');
             data-text={[r.name, r.investors, r.sector, r.round].join(' ').toLowerCase()}
           >
             <td>{r.link ? <a href={r.link}>{r.name}</a> : r.name}</td>
-            <td>{dash(r.amount)}</td>
+            <td>{dash(r.amount)}{isRupees(r.amount) && r.usdMn !== null && <span class="fx">≈ {formatUsdMn(r.usdMn)}</span>}</td>
             <td>{dash(r.round)}</td>
             <td>{dash(r.investors)}</td>
             <td>{dash(r.sector)}</td>
