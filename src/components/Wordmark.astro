@@ -1,0 +1,22 @@
+---
+import { SITE } from '../site.config';
+interface Props {
+  size?: 'full' | 'compact';
+}
+const { size = 'full' } = Astro.props;
+const [a, b] = SITE.wordmark;
+---
+{size === 'full' ? (
+  <a href="/" class="wordmark wordmark--full" aria-label={SITE.name}>
+    <!-- SVG text stretches the name to exactly fill the column at any screen width -->
+    <svg viewBox="0 0 1000 150" role="img" aria-hidden="true" preserveAspectRatio="none">
+      <text x="0" y="128" textLength="1000" lengthAdjust="spacingAndGlyphs">
+        {a}<tspan class="wordmark__slash">/</tspan>{b}
+      </text>
+    </svg>
+  </a>
+) : (
+  <a href="/" class="wordmark wordmark--compact" aria-label={SITE.name}>
+    {a}<span class="wordmark__slash">/</span>{b}
+  </a>
+)}

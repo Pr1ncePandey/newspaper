@@ -1,0 +1,151 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/source-serif-4/index.css';
+import '@fontsource-variable/source-serif-4/standard-italic.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '../styles/global.css';
+import Wordmark from '../components/Wordmark.astro';
+import { SITE } from '../site.config';
+import type { FundingRow, Section } from '../lib/parse-issue';
+import { formatDate } from '../lib/issues';
+
+interface Props {
+  title?: string;
+  description?: string;
+  masthead?: 'full' | 'compact';
+  issue?: { issue: number; date: Date; draft?: boolean };
+  ticker?: FundingRow[];
+  sections?: Section[];
+}
+const { title, description = SITE.description, masthead = 'compact', issue, ticker = [], sections = [] } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name}: ${SITE.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const path = Astro.url.pathname;
+const links = [
+  { href: '/', label: "Today's issue" },
+  { href: '/archive/', label: 'Archive' },
+  { href: '/about/', label: 'About' },
+];
+const issueNo = issue ? String(issue.issue).padStart(3, '0') : '';
+---
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#f4efe3" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta name="twitter:card" content="summary" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+
+    {masthead === 'full' ? (
+      <header class="mast mast--full wrap">
+        <nav class="toplinks" aria-label="Site">
+          {links.slice(1).map((l) => <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>)}
+          <a href="/rss.xml" class="btn btn--accent">RSS feed</a>
+        </nav>
+        <Wordmark size="full" />
+        <div class="dateline">
+          <span>
+            {issue && <>No. {issueNo} <span class="sep">/</span> {formatDate(issue.date)}</>}
+            {issue?.draft && <span class="chip">Draft</span>}
+          </span>
+          <span class="dateline__tags">{SITE.tags.join(' · ')}</span>
+        </div>
+      </header>
+    ) : (
+      <header class="mast mast--compact wrap">
+        <Wordmark size="compact" />
+        <nav class="toplinks" aria-label="Site">
+          {links.map((l) => <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>)}
+          <a href="/rss.xml" class="btn btn--accent">RSS feed</a>
+        </nav>
+      </header>
+    )}
+
+    {ticker.length > 0 && (
+      <div class="ticker wrap" aria-label="Funding rounds in this issue">
+        <span class="ticker__label">This issue</span>
+        <input type="checkbox" id="ticker-pause" class="ticker__toggle" />
+        <div class="ticker__viewport">
+          <div class="ticker__track">
+            {[0, 1].map((copy) => (
+              <ul aria-hidden={copy === 1 ? 'true' : undefined}>
+                {ticker.map((r) => (
+                  <li>
+                    <strong>{r.name}</strong> raised <em>{r.amount}</em>{r.round && r.round !== '—' && <> · {r.round}</>}
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </div>
+        </div>
+        <label for="ticker-pause" class="ticker__pause"><span class="when-running">❚❚ Pause</span><span class="when-paused">▶ Play</span></label>
+      </div>
+    )}
+
+    {sections.length > 0 && (
+      <nav class="secnav" aria-label="Sections">
+        <div class="wrap secnav__inner">
+          <a href="#front" data-sec="front">Front page</a>
+          {sections.map((s) => <a href={`#${s.id}`} data-sec={s.id}>{s.meta.label}</a>)}
+        </div>
+      </nav>
+    )}
+
+    <main id="main" class="wrap">
+      <slot />
+    </main>
+
+    <footer class="footer wrap">
+      <span class="footer__brand">
+        <Wordmark size="compact" />
+        {issue && <span class="mono">Issue {issueNo}</span>}
+      </span>
+      <nav aria-label="Footer">
+        <a href="/">Today's issue</a>
+        <a href="/archive/">Archive</a>
+        <a href="/about/">About</a>
+        <a href="/rss.xml">RSS</a>
+      </nav>
+      <p class="footer__note">Curated stories are summarised in our own words and link to their original publishers.</p>
+    </footer>
+
+    {sections.length > 0 && (
+      <script>
+        // Highlight the section you're reading in the sticky nav.
+        const links = new Map(
+          [...document.querySelectorAll<HTMLAnchorElement>('.secnav a')].map((a) => [a.dataset.sec, a]),
+        );
+        const observer = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (!e.isIntersecting) continue;
+              links.forEach((a) => a.removeAttribute('aria-current'));
+              const a = links.get(e.target.id);
+              if (a) {
+                a.setAttribute('aria-current', 'true');
+                a.parentElement!.scrollTo({ left: a.offsetLeft - 48, behavior: 'smooth' });
+              }
+            }
+          },
+          { rootMargin: '-30% 0px -60% 0px' },
+        );
+        document.querySelectorAll('[data-section]').forEach((el) => observer.observe(el));
+      </script>
+    )}
+  </body>
+</html>
