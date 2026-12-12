@@ -1,4 +1,4 @@
-# The Founder's Feed
+# Tech Calorie
 
 A free, twice-weekly online newspaper about **Indian startups and AI**. Static Astro site, one Markdown file per issue, hosted on Cloudflare Pages. No accounts, no database.
 

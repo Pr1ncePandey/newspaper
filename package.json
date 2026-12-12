@@ -1,7 +1,7 @@
 {
-  "name": "the-founders-feed",
+  "name": "tech-calorie",
   "version": "1.0.0",
-  "description": "The Founder's Feed: AI & startup news from India",
+  "description": "Tech Calorie: Indian startups and AI, twice a week",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",

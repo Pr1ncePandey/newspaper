@@ -1,6 +1,6 @@
 ---
 name: new-issue
-description: Draft the next issue of The Founder's Feed from this period's news, the editor's X inbox and book queue. Use when the user asks for a new issue, the next issue, or Tuesday's/Friday's edition.
+description: Draft the next issue of Tech Calorie from this period's news, the editor's X inbox and book queue. Use when the user asks for a new issue, the next issue, or Tuesday's/Friday's edition.
 ---
 
 # Draft a new issue

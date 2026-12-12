@@ -28,7 +28,7 @@ from pathlib import Path
 
 import feedparser
 
-USER_AGENT = "Mozilla/5.0 (compatible; FoundersFeedReader/0.3; RSS reader)"
+USER_AGENT = "Mozilla/5.0 (compatible; TechCalorieReader/0.3; RSS reader)"
 MAX_ITEMS_PER_FEED = 60
 GOOGLE_NEWS_LOCK = threading.Lock()
 ENV_FILE = Path(__file__).resolve().parent.parent / ".env"

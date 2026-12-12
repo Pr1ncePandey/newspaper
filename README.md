@@ -1,4 +1,4 @@
-# The Founder's Feed
+# Tech Calorie
 
 AI & startup news from India, twice a week. A static site built with [Astro](https://astro.build), hosted free on Cloudflare Pages.
 
@@ -23,12 +23,12 @@ On issue day, open Claude Code in this folder and type **`/new-issue`**. Claude 
 By hand: `npm run news`, read `drafts/news-<date>.md`, write the issue file, set `draft: false`, push.
 
 ## Deploying (first time)
-1. Create a free GitHub account, then a **new private or public repo** called `the-founders-feed`.
+1. Create a free GitHub account, then a **new private or public repo** called `tech-calorie`.
 2. Push this folder:
    ```sh
    git add -A && git commit -m "Initial site"
    git branch -M main
-   git remote add origin https://github.com/<you>/the-founders-feed.git
+   git remote add origin https://github.com/<you>/tech-calorie.git
    git push -u origin main
    ```
 3. Create a free Cloudflare account → **Workers & Pages → Create → Pages → Connect to Git** → pick the repo.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Collect and rank candidate stories for the next issue of The Founder's Feed.
+"""Collect and rank candidate stories for the next issue of Tech Calorie.
 
 Reads ~75 RSS/Atom feeds listed in scripts/sources.yaml, keeps items published since the
 last issue, merges the same story covered by several outlets, decides for each story

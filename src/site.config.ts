@@ -1,13 +1,13 @@
 // One place to rename the paper and tune section labels.
 export const SITE = {
-  name: "The Founder's Feed",
+  name: 'Tech Calorie',
   // The big masthead: two words split by the yellow slash.
-  wordmark: ['FOUNDER’S', 'FEED'] as const,
+  wordmark: ['TECH', 'CALORIE'] as const,
   tagline: 'Indian startups and AI, twice a week',
   description:
-    "The Founder's Feed is a free, twice-weekly newspaper on Indian startups and AI: funding, launches, policy, the week's biggest AI news, and original analysis.",
+    "Tech Calorie is a free, twice-weekly newspaper on Indian startups and AI: funding, launches, policy, the week's biggest AI news, and original analysis.",
   schedule: 'Every Tuesday & Friday',
-  desk: "Founder's Feed desk", // byline on the Lead
+  desk: 'Tech Calorie desk', // byline on the Lead
   tags: ['India', 'Startups', 'AI', 'Free to read'],
 };
 
