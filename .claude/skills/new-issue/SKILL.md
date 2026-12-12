@@ -13,14 +13,15 @@ Follow `CLAUDE.md` for the editorial mix, section format and rules. Steps:
    - drop misclassified stories, for example a global story in an India section, or big-company news in Startup Pulse
    - swap in a stronger story from Part 2 when one is clearly more important
    - keep the AI mix at about 7 global and 3 Indian, all global when there's no real Indian AI news
-   - stories tagged `watch:` mention a watched investor: these are usually what founders care about most, so weigh them up when choosing
+   - stories tagged `watch:` mention a watched investor: these are usually the funding stories readers care about most, so weigh them up when choosing
    - for each X "News tip", find a news article confirming it (check the digest first, then search). Use it only if confirmed, or if the post is an official announcement.
 
    Read the linked article (via the web-fetch agent) whenever the feed summary is too thin to write an accurate summary. Never fill gaps with guesses.
 4. **Propose The Lead.** Before writing it, give the user 2–3 candidate angles, one line each with the stories each angle would connect, and ask which they want, or whether they'll write it themselves. If the user said to go ahead without asking, pick the strongest angle.
-5. **Write the issue** with `draft: true`, following the section order and format in CLAUDE.md exactly. Leave out empty optional sections (AI: India, Policy Watch, Spotted on X, Bookshelf).
-6. **Check it.** Run `npm run build`. It must pass. Then show the user a short summary: the Lead headline, story counts per section (with the global/Indian AI split), anything marked unconfirmed, and the preview command (`npm run dev`, then open /issues/<date>/).
-7. **Publish only when the user says so:**
+5. **Pictures.** Where the digest shows an `image:` line for a chosen story, you may add it under the headline as `![Alt](url "Image: Credit")`, following "Pictures" in CLAUDE.md (the Lead and at most one or two per section). Never add pictures from news outlets.
+6. **Write the issue** with `draft: true`, following the section order and format in CLAUDE.md exactly. Leave out empty optional sections (AI: India, Policy Watch, Spotted on X, Bookshelf).
+7. **Check it.** Run `npm run build`. It must pass. Then show the user a short summary: the Lead headline, story counts per section (with the global/Indian AI split), anything marked unconfirmed, and the preview command (`npm run dev`, then open /issues/<date>/).
+8. **Publish only when the user says so:**
    - set `draft: false` and run `npm run build` again
    - in `inbox/x.md`, move the links used in this issue under "## Used" as `#<issue> <link>`. Remove news tips that were checked but not used, unless the user wants to keep them.
    - in `inbox/books.md`, move the featured book from "Up next" to "## Featured" as `#<issue> Title | Author`

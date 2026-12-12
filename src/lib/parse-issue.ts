@@ -29,6 +29,8 @@ export interface FundingRow {
   link?: string;
   amount: string;
   round: string;
+  investors: string;
+  sector: string;
 }
 
 export interface Lead {
@@ -54,8 +56,20 @@ export function slugify(text: string): string {
     .slice(0, 60);
 }
 
+const escapeAttr = (t: string) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
 function render(markdown: string): string {
-  const html = md.parse(markdown.trim(), { async: false }) as string;
+  let html = md.parse(markdown.trim(), { async: false }) as string;
+  // A paragraph that is only an image, ![Alt](url "Image: Credit"), becomes a credited figure.
+  // Pictures are hotlinked from the official source; a broken one removes itself.
+  html = html.replace(
+    /<p>\s*<img src="([^"]+)" alt="([^"]*)"(?: title="([^"]*)")?\s*\/?>\s*<\/p>/g,
+    (_, src, alt, credit) =>
+      `<figure class="story__figure"><img src="${src}" alt="${alt}" loading="lazy" decoding="async" ` +
+      `referrerpolicy="no-referrer" onerror="this.parentElement.remove()" />` +
+      (credit ? `<figcaption>${escapeAttr(credit)}</figcaption>` : '') +
+      `</figure>`,
+  );
   // "*Source: Publisher*" at the end of a paragraph (or on its own line) becomes a separate,
   // labelled sources line.
   return html
@@ -68,6 +82,7 @@ function render(markdown: string): string {
 
 function plain(markdown: string): string {
   return markdown
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
     .replace(/[*_`>#|]/g, '')
     .replace(/\s+/g, ' ')
@@ -75,7 +90,7 @@ function plain(markdown: string): string {
 }
 
 function teaser(markdown: string, max = 120): string {
-  const first = markdown.split(/\n\s*\n/).find((b) => b.trim() && !/^\*Sources?:/.test(b.trim())) ?? '';
+  const first = markdown.split(/\n\s*\n/).find((b) => b.trim() && !/^(\*Sources?:|!\[)/.test(b.trim())) ?? '';
   const text = plain(first);
   const sentence = text.match(/^.*?[.!?](\s|$)/)?.[0].trim() ?? text;
   const out = sentence.length <= max ? sentence : sentence.slice(0, max).replace(/\s+\S*$/, '') + '…';
@@ -117,6 +132,8 @@ function parseFunding(markdown: string): FundingRow[] {
       link: m ? m[2] : undefined,
       amount: plain(cells[1]),
       round: plain(cells[2] ?? ''),
+      investors: plain(cells[3] ?? ''),
+      sector: plain(cells[4] ?? ''),
     });
   }
   return rows;

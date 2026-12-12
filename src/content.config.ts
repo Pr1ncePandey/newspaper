@@ -11,9 +11,9 @@ const issues = defineCollection({
       title: z.string(), // headline of The Lead
       summary: z.string(), // 1–2 sentences, used on archive + RSS + social previews
       draft: z.boolean().default(false),
-      // Optional picture for The Lead. Put the file in src/content/issues/images/ and give a
-      // relative path, e.g. image: ./images/2026-12-15.jpg. Use only your own or free-licence photos.
-      image: image().optional(),
+      // Optional picture for The Lead: a file in src/content/issues/images/ given as a relative path
+      // (image: ./images/2026-12-15.jpg), or an https URL from an official source. See CLAUDE.md.
+      image: z.union([image(), z.string().url()]).optional(),
       imageAlt: z.string().optional(),
       imageCredit: z.string().optional(), // e.g. "Photo: Jane Doe / Unsplash"
     }),

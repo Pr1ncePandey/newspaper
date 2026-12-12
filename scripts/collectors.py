@@ -3,7 +3,8 @@ normalised items:
 
   {title, link, summary, published (aware datetime), publisher (optional),
    engagement (int, optional), engagement_label (str, optional), discussion (url, optional),
-   buzz (float, optional: engagement on a log scale, used in ranking)}
+   buzz (float, optional: engagement on a log scale, used in ranking),
+   image (url, optional: only from official sources, see `official` in sources.yaml)}
 
 `link` is the thing the story is about (the article a post links to, when there is one),
 so items from different platforms that share a link can be merged into one story.
@@ -124,6 +125,33 @@ def headline(text, limit=180):
 
 # ───────────────────────── RSS / Atom ─────────────────────────
 
+def _is_image(url):
+    return bool(url) and url.startswith(("http://", "https://")) and not re.search(r"\.(mp4|webm|mov|gif)(\?|$)", url, re.I)
+
+
+def feed_image(entry):
+    """The picture a feed attaches to an entry: media:content / media:thumbnail, an image
+    enclosure, or the first <img> in its content. Read from the feed only, never the page."""
+    for m in entry.get("media_content") or []:
+        if m.get("medium") == "image" or (m.get("type") or "").startswith("image/") or \
+                (not m.get("type") and not m.get("medium")):
+            if _is_image(m.get("url")):
+                return m["url"]
+    for m in entry.get("media_thumbnail") or []:
+        if _is_image(m.get("url")):
+            return m["url"]
+    for link in entry.get("links") or []:
+        if (link.get("type") or "").startswith("image/") and _is_image(link.get("href")):
+            return link["href"]
+    body = " ".join(c.get("value", "") for c in entry.get("content") or []) + (entry.get("summary") or "")
+    m = re.search(r"<img[^>]+src=[\"']([^\"']+)", body)
+    if m:
+        url = urllib.parse.urljoin(entry.get("link") or "", html.unescape(m.group(1)))
+        if _is_image(url):
+            return url
+    return None
+
+
 def collect_rss(source, since):
     url = source["url"]
     if "news.google.com" in url:
@@ -158,6 +186,8 @@ def collect_rss(source, since):
             "summary": summary,
             "published": datetime(*t[:6], tzinfo=timezone.utc) if t else None,
             "publisher": src.get("title") if src else None,
+            # Pictures only from a company's, lab's or government's own feed, never news outlets'.
+            "image": feed_image(e) if source.get("official") else None,
         })
     return items
 
@@ -322,6 +352,7 @@ def collect_hf_papers(source, since):
             "engagement": upvotes,
             "engagement_label": "HF %d upvotes" % upvotes,
             "buzz": buzz(upvotes, 1.5),
+            "image": p.get("thumbnail") if _is_image(p.get("thumbnail")) else None,  # HF's own card
         })
     return items
 
@@ -353,6 +384,7 @@ def collect_github(source, since):
                 "engagement": stars,
                 "engagement_label": "GitHub %d stars" % stars,
                 "buzz": buzz(stars, 1.0),
+                "image": "https://opengraph.githubassets.com/1/%s" % r["full_name"],  # GitHub's own card
             })
     return items
 
@@ -395,7 +427,7 @@ def collect_watchlist_feeds(source, since):
     for e in load_watchlist():
         for url in e.get("feeds") or []:
             try:
-                for it in collect_rss({"url": url}, since):
+                for it in collect_rss({"url": url, "official": True}, since):  # the firm's own blog
                     it["publisher"] = it.get("publisher") or e["name"]
                     items.append(it)
             except Exception as exc:

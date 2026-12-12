@@ -53,7 +53,11 @@ const countLabel = (s: Section) => {
     </p>
     {d.image && (
       <figure class="lead__figure">
-        <Image src={d.image} alt={d.imageAlt ?? ''} widths={[640, 960, 1280]} sizes="(max-width: 900px) 100vw, 640px" />
+        {typeof d.image === 'string' ? (
+          <img src={d.image} alt={d.imageAlt ?? ''} referrerpolicy="no-referrer" />
+        ) : (
+          <Image src={d.image} alt={d.imageAlt ?? ''} widths={[640, 960, 1280]} sizes="(max-width: 900px) 100vw, 640px" />
+        )}
         {d.imageCredit && <figcaption>{d.imageCredit}</figcaption>}
       </figure>
     )}
@@ -82,10 +86,6 @@ const countLabel = (s: Section) => {
   </aside>
 </section>
 
-<div class="rssbar">
-  <p>Get each new issue in your feed reader. <span class="muted">Free, and nothing else.</span></p>
-  <a href="/rss.xml" class="btn btn--ink">RSS feed</a>
-</div>
 
 {sections.map((s) => (
   <section id={s.id} data-section class:list={['sec', `sec--${s.id}`, { 'sec--dark': s.meta.dark }]}>

@@ -25,6 +25,7 @@ const path = Astro.url.pathname;
 const links = [
   { href: '/', label: "Today's issue" },
   { href: '/archive/', label: 'Archive' },
+  { href: '/funding/', label: 'Funding' },
   { href: '/about/', label: 'About' },
 ];
 const issueNo = issue ? String(issue.issue).padStart(3, '0') : '';
@@ -55,7 +56,6 @@ const issueNo = issue ? String(issue.issue).padStart(3, '0') : '';
       <header class="mast mast--full wrap">
         <nav class="toplinks" aria-label="Site">
           {links.slice(1).map((l) => <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>)}
-          <a href="/rss.xml" class="btn btn--accent">RSS feed</a>
         </nav>
         <Wordmark size="full" />
         <div class="dateline">
@@ -71,7 +71,6 @@ const issueNo = issue ? String(issue.issue).padStart(3, '0') : '';
         <Wordmark size="compact" />
         <nav class="toplinks" aria-label="Site">
           {links.map((l) => <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>)}
-          <a href="/rss.xml" class="btn btn--accent">RSS feed</a>
         </nav>
       </header>
     )}
@@ -118,6 +117,7 @@ const issueNo = issue ? String(issue.issue).padStart(3, '0') : '';
       <nav aria-label="Footer">
         <a href="/">Today's issue</a>
         <a href="/archive/">Archive</a>
+        <a href="/funding/">Funding</a>
         <a href="/about/">About</a>
         <a href="/rss.xml">RSS</a>
       </nav>

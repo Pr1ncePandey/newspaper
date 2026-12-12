@@ -13,6 +13,9 @@
 #   weight:   1 = aggregator or noisy, 2 = solid outlet, 3 = high-signal outlet (counts more in ranking)
 #   filter:   true = keep only items matching any keyword group; or a list of groups, e.g. [ai].
 #             Use it for broad feeds (general business, general tech).
+#   official: true = the company's, lab's or government body's own feed. Only these sources (plus
+#             watchlist blogs, GitHub and Hugging Face cards) supply story pictures; news outlets'
+#             photos are never used.
 #   disabled: true = skip
 #
 # Editorial mix (see `mix` at the bottom): startups are Indian only; AI is ~70% global / ~30% Indian,
@@ -52,7 +55,7 @@ sources:
   - { name: "BusinessLine · Info-tech", url: "https://www.thehindubusinessline.com/info-tech/feeder/default.rss", scope: india, category: ai, weight: 2, filter: true }
   - { name: "Business Standard · Technology", url: "https://www.business-standard.com/rss/technology-108.rss", scope: india, category: ai, weight: 2, filter: true }
   - { name: Express Computer, url: "https://www.expresscomputer.in/feed/", scope: india, category: ai, weight: 1, filter: [ai] }
-  - { name: Sarvam AI blog, url: "https://www.sarvam.ai/rss.xml", scope: india, category: ai, weight: 2 }
+  - { name: Sarvam AI blog, url: "https://www.sarvam.ai/rss.xml", scope: india, category: ai, weight: 2, official: true }
   - { name: "Google News · India AI startups", url: "https://news.google.com/rss/search?q=India+AI+startup+when:7d&hl=en-IN&gl=IN&ceid=IN:en", scope: india, category: ai, weight: 1 }
   - { name: "Google News · Indian AI labs", url: "https://news.google.com/rss/search?q=Sarvam+OR+Krutrim+OR+AI4Bharat+OR+%22BharatGen%22+when:7d&hl=en-IN&gl=IN&ceid=IN:en", scope: india, category: ai, weight: 1 }
   - { name: "Google News · Indian AI launches", url: "https://news.google.com/rss/search?q=Indian+AI+model+launch+OR+%22launches+AI%22+India+when:7d&hl=en-IN&gl=IN&ceid=IN:en", scope: india, category: ai, weight: 1 }
@@ -84,12 +87,12 @@ sources:
   - { name: MarkTechPost, url: "https://www.marktechpost.com/feed/", scope: global, category: ai, weight: 1 }
   - { name: "Google News · AI labs", url: "https://news.google.com/rss/search?q=OpenAI+OR+Anthropic+OR+%22Google+DeepMind%22+OR+xAI+OR+Mistral+when:7d&hl=en-US&gl=US&ceid=US:en", scope: global, category: ai, weight: 1 }
   # Primary sources: the labs' own announcements
-  - { name: OpenAI News, url: "https://openai.com/news/rss.xml", scope: global, category: ai, weight: 2 }
-  - { name: Google DeepMind, url: "https://deepmind.google/blog/rss.xml", scope: global, category: ai, weight: 2 }
-  - { name: "Google · AI blog", url: "https://blog.google/technology/ai/rss/", scope: global, category: ai, weight: 2 }
-  - { name: Hugging Face blog, url: "https://huggingface.co/blog/feed.xml", scope: global, category: ai, weight: 1 }
-  - { name: NVIDIA blog, url: "https://blogs.nvidia.com/feed/", scope: global, category: ai, weight: 1, filter: [ai] }
-  - { name: Microsoft blog, url: "https://blogs.microsoft.com/feed/", scope: global, category: ai, weight: 1, filter: [ai] }
+  - { name: OpenAI News, url: "https://openai.com/news/rss.xml", scope: global, category: ai, weight: 2, official: true }
+  - { name: Google DeepMind, url: "https://deepmind.google/blog/rss.xml", scope: global, category: ai, weight: 2, official: true }
+  - { name: "Google · AI blog", url: "https://blog.google/technology/ai/rss/", scope: global, category: ai, weight: 2, official: true }
+  - { name: Hugging Face blog, url: "https://huggingface.co/blog/feed.xml", scope: global, category: ai, weight: 1, official: true }
+  - { name: NVIDIA blog, url: "https://blogs.nvidia.com/feed/", scope: global, category: ai, weight: 1, filter: [ai], official: true }
+  - { name: Microsoft blog, url: "https://blogs.microsoft.com/feed/", scope: global, category: ai, weight: 1, filter: [ai], official: true }
 
   # ═════════════════ ANALYSIS & LONG READS (One Thing to Read) ═════════════════
   - { name: Tigerfeathers, url: "https://tigerfeathers.substack.com/feed", scope: india, category: analysis, weight: 3 }
@@ -121,7 +124,7 @@ sources:
   - { name: "Anthropic news", url: "https://news.google.com/rss/search?q=site:anthropic.com+when:7d&hl=en-US&gl=US&ceid=US:en", scope: global, category: ai, weight: 2 }
   - { name: "Mistral news", url: "https://news.google.com/rss/search?q=site:mistral.ai+when:7d&hl=en-US&gl=US&ceid=US:en", scope: global, category: ai, weight: 1 }
   - { name: Apple Machine Learning, url: "https://machinelearning.apple.com/rss.xml", scope: global, category: ai, weight: 1 }
-  - { name: "Google Research blog", url: "https://research.google/blog/rss/", scope: global, category: ai, weight: 1 }
+  - { name: "Google Research blog", url: "https://research.google/blog/rss/", scope: global, category: ai, weight: 1, official: true }
   - { name: Exponential View, url: "https://www.exponentialview.co/feed", scope: global, category: analysis, weight: 2 }
   - { name: Big Technology, url: "https://www.bigtechnology.com/feed", scope: global, category: analysis, weight: 2 }
   - { name: Turing Post, url: "https://www.turingpost.com/feed", scope: global, category: analysis, weight: 2 }

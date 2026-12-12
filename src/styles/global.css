@@ -157,17 +157,9 @@ img { max-width: 100%; height: auto; display: block; }
 .secnav a:hover { border-bottom-color: var(--accent); }
 .secnav a[aria-current] { border-bottom-color: var(--ink); }
 
-/* ── RSS bar ──────────────────────────────────────────── */
-.rssbar {
-  display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;
-  border-block: 1px solid var(--ink);
-  padding: 0.9rem 0;
-  margin: 2.5rem 0 1rem;
-}
-.rssbar p { margin: 0; font-size: 1rem; }
-
 /* ── front page ───────────────────────────────────────── */
 .front {
+  margin-bottom: 1rem;
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
   gap: 0 3rem;
@@ -352,7 +344,6 @@ img { max-width: 100%; height: auto; display: block; }
 @media (max-width: 540px) {
   body { font-size: 1rem; }
   .toplinks { gap: 0.9rem; }
-  .mast--full .toplinks a:not(.btn) { display: none; }
   .lead__dek p { font-size: 1.15rem; }
   .sec__body--table td:nth-child(5), .sec__body--table th:nth-child(5) { display: none; }
 }
@@ -367,3 +358,56 @@ img { max-width: 100%; height: auto; display: block; }
 /* Footer rule lines up with the content column, not the padded box */
 .footer { border-top: 0; background: linear-gradient(var(--ink), var(--ink)) no-repeat center top / calc(100% - 2 * var(--gutter)) 1px; }
 @media (max-width: 900px) { .thumb .wordmark--compact { font-size: 0.6rem; } }
+
+/* ── story pictures (official sources only, hotlinked) ── */
+.story__figure { margin: 0 0 0.9rem; }
+.story__figure img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--paper-2); border: 1px solid var(--rule-soft); }
+.story__figure figcaption { font: 0.66rem var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-top: 0.35rem; }
+.sec--dark .story__figure figcaption { color: var(--dark-muted); }
+.lead__figure img { width: 100%; }
+
+/* ── funding tracker ──────────────────────────────────── */
+.fstats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-block: 2px solid var(--ink); margin: 0 0 2rem; }
+.fstats div { padding: 0.9rem 1rem 0.9rem 0; border-right: 1px solid var(--rule-soft); }
+.fstats div + div { padding-left: 1rem; }
+.fstats div:last-child { border-right: 0; }
+.fstats dt { font: 500 0.66rem var(--mono); letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+.fstats dd { margin: 0.2rem 0 0; font: 800 clamp(1.5rem, 3.5vw, 2.3rem)/1.1 var(--display); color: var(--ink); letter-spacing: -0.02em; }
+
+.fchips { display: grid; grid-template-columns: 1.4fr 1fr; gap: 1rem 3rem; margin-bottom: 2rem; }
+.fchips h2 { margin: 0 0 0.6rem; color: var(--ink); }
+.fchips ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.fchips button {
+  font: 500 0.8rem/1.2 var(--serif); color: var(--ink); background: transparent;
+  border: 1px solid var(--rule-soft); padding: 0.3rem 0.55rem; cursor: pointer;
+}
+.fchips button span { font: 500 0.66rem var(--mono); color: var(--muted); margin-left: 0.2rem; }
+.fchips button:hover { border-color: var(--ink); background: var(--accent-soft); }
+
+.ffilter {
+  position: sticky; top: 0; z-index: 10; background: var(--paper);
+  display: flex; flex-wrap: wrap; gap: 0.8rem 1.2rem; align-items: end;
+  border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 0.8rem 0; margin-bottom: 0.4rem;
+}
+.ffilter label { display: grid; gap: 0.3rem; color: var(--ink); }
+.ffilter label:first-child { flex: 1 1 16rem; }
+.ffilter input, .ffilter select {
+  font: 1rem var(--serif); color: var(--text); background: #fbf8f1;
+  border: 1px solid var(--ink); border-radius: 0; padding: 0.45rem 0.6rem;
+}
+.ffilter p { margin: 0 0 0.55rem auto; }
+.ftable td:nth-child(6) { white-space: nowrap; }
+.ftable td:nth-child(6) a { text-decoration: none; }
+.fempty { text-align: center; color: var(--muted); padding: 2rem 0; }
+.fnote { font-size: 0.85rem; max-width: 46rem; }
+
+@media (max-width: 900px) {
+  .fstats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fstats div:nth-child(2) { border-right: 0; }
+  .fstats div:nth-child(3) { padding-left: 0; }
+  .fstats div:nth-child(-n + 2) { border-bottom: 1px solid var(--rule-soft); }
+  .fchips { grid-template-columns: 1fr; }
+}
+@media (max-width: 540px) {
+  .ftable td:nth-child(6), .ftable th:nth-child(6) { display: none; }
+}

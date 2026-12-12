@@ -1,6 +1,6 @@
 # Tech Calorie
 
-A free, twice-weekly online newspaper about **Indian startups and AI**. Static Astro site, one Markdown file per issue, hosted on Cloudflare Pages. No accounts, no database.
+A free, twice-weekly online newspaper about **Indian startups and AI**, open to everyone: no subscription, no accounts, no database. Readers are the wider Indian tech community (engineers, builders, founders, investors, students and the curious), with Bookshelf aimed at book lovers too. Static Astro site, one Markdown file per issue, hosted on Cloudflare Pages.
 
 ## Layout
 - `src/content/issues/YYYY-MM-DD.md`: one file per issue. Frontmatter schema lives in `src/content.config.ts`.
@@ -14,7 +14,9 @@ A free, twice-weekly online newspaper about **Indian startups and AI**. Static A
 - `inbox/books.md`: the editor's queue of book recommendations.
 - `.claude/skills/new-issue/`: the `/new-issue` workflow.
 - Front end: `src/lib/parse-issue.ts` splits an issue into the Lead, `##` sections and `###` stories. `src/components/IssueView.astro` lays them out (front page with the "Also in this issue" index, then sections), and `src/layouts/Base.astro` holds the masthead, funding ticker (built from the Funding Roundup table) and sticky section nav. Section labels and intros come from `SECTIONS` in `src/site.config.ts`, keyed by the exact `##` heading text, so keep the headings exactly as written below. Styles: `src/styles/global.css`.
-- Lead picture (optional): set `image: ./images/<file>` plus `imageAlt` and `imageCredit` in the frontmatter, with the file in `src/content/issues/images/`. Only the editor's own or free-licence photos (Unsplash or Pexels, credited). Never use news-agency or publisher photos.
+- `src/pages/funding.astro` + `src/lib/funding.ts`: the funding tracker at `/funding/`, built from every published issue's Funding Roundup table (search, round filter, most active investors). It reads the table's five columns, so keep them in order. ₹ is converted at `INR_PER_USD` in `src/site.config.ts` for totals and sorting only.
+- Pictures (optional, see "Pictures" below). Lead: `image:` plus `imageAlt` and `imageCredit` in the frontmatter, either `./images/<file>` (file in `src/content/issues/images/`) or an https URL. Story: a line right under the `###` headline, `![Alt text](https://url "Image: Credit")`; it renders as a credited figure and removes itself if the link breaks.
+- Metrics: Cloudflare Web Analytics, switched on in the Pages project (no code, no cookies). RSS stays as a quiet footer link.
 
 ## Commands
 - `npm run news` collects stories since the last published issue (`-- --days 4` or `-- --since 2026-12-08` to override)
@@ -32,7 +34,7 @@ Issues go out **Tuesday and Friday, 08:00 IST**. Tuesday covers Fri→Mon, Frida
 - The digest's "Suggested line-up" already applies this mix. Treat it as a strong starting point, not a final answer.
 
 ## Issue format (sections in this order)
-1. **The Lead**: the `#` heading plus body, *before* any `##`. One original story, 300–600 words: analysis connecting several of the period's stories, with a clear "why founders should care" and a takeaway. The topic can be Indian or global, but the angle is always what it means for founders building in India. The editor writes or approves it. Never invent facts, quotes or numbers.
+1. **The Lead**: the `#` heading plus body, *before* any `##`. One original story, 300–600 words: analysis connecting several of the period's stories, with a clear "why this matters" and a takeaway. The topic can be Indian or global, but the angle is always what it means for people in Indian tech: builders, engineers, founders and investors. Write so a curious non-specialist can follow. The editor writes or approves it. Never invent facts, quotes or numbers.
 2. `## AI: Global`: about 7 items. Each is `### [Headline](link)`, then a 1–2 sentence summary, then `*Source: Publisher*` (add `; also [Outlet](link)` for big stories). Add a short line on what it means for Indian builders only when there's a real connection.
 3. `## AI: India`: about 3 items, same format. Leave the section out if there's nothing worth including.
 4. `## Funding Roundup`: one line with the period's total if a round-up source reports it (the digest lists these under "Weekly funding round-ups"), then a table: Startup (linked) | Amount | Round | Investors | Sector. Largest round first. Use "—" for unknowns, never guess. Fund closes and new funds go in a paragraph under the table.
@@ -40,7 +42,12 @@ Issues go out **Tuesday and Friday, 08:00 IST**. Tuesday covers Fri→Mon, Frida
 6. `## Policy Watch`: bullets, `**Label:** sentence with [link](url) (Publisher).` Leave the section out if there's nothing.
 7. `## Spotted on X`: 1–3 extraordinary, exciting or delightful tech things the editor found on X (from `inbox/x.md` → "Spotted on X"). Each is `### [Short headline we write](post link)`, then a quote block with the post text (trimmed if long) and `— Name (@handle)`, then 1–2 sentences on why it's cool. Leave the section out if the inbox is empty. Never fill it with posts the editor didn't choose.
 8. `## One Thing to Read`: one long read (often from the digest's "One Thing to Read: candidates"): bold linked title, publication in italics, 2–3 sentences on why it's worth reading.
-9. `## Bookshelf`: one book, the top entry under "Up next" in `inbox/books.md`. Format: `**Title** by Author`, then 2–4 sentences on what it is and why founders should read it. Use the editor's note as the core. Facts about the book must be well established, so check anything you're unsure of. Link to the book's page on the publisher's site or Goodreads, never an affiliate link. Leave the section out if the queue is empty.
+9. `## Bookshelf`: one book, the top entry under "Up next" in `inbox/books.md`. Format: `**Title** by Author`, then 2–4 sentences on what it is and why it's worth reading. The pick doesn't have to be a business book: good books for curious, technical readers belong here too. Use the editor's note as the core. Facts about the book must be well established, so check anything you're unsure of. Link to the book's page on the publisher's site or Goodreads, never an affiliate link. Leave the section out if the queue is empty.
+
+## Pictures
+- **Allowed:** images from the official source of the news (the company's, lab's or government body's own announcement, blog, press kit or feed), GitHub's and Hugging Face's own preview cards, the editor's own photos, and free-licence photos (Unsplash, Pexels, Wikimedia Commons under a licence that allows reuse). The digest's `image:` lines are already limited to official sources (`official: true` in `sources.yaml`, watchlist blogs, GitHub, Hugging Face).
+- **Never:** photos from news outlets or agencies (Reuters, PTI, ANI, Getty, AP, Bloomberg and so on), even if they appear in an official post, and never images found by searching.
+- Always credit (`Image: OpenAI`, `Photo: Name / Unsplash`) and write real alt text. Use pictures where they add something: the Lead and at most one or two per section. If an owner asks, take it down.
 
 ## Editorial rules (important)
 - **Summarise in our own words.** Never copy an article's sentences, and quote at most a short phrase. Always link and credit the original publisher. X posts may be quoted, because they're short and attributed with a link.

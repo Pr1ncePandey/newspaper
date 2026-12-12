@@ -1,0 +1,147 @@
+---
+import Base from '../layouts/Base.astro';
+import { getRounds, tally, formatUsdMn, STAGE_ORDER } from '../lib/funding';
+import { formatDate } from '../lib/issues';
+import { INR_PER_USD, SITE } from '../site.config';
+
+const rounds = await getRounds();
+const disclosed = rounds.filter((r) => r.usdMn !== null);
+const totalUsd = disclosed.reduce((sum, r) => sum + (r.usdMn ?? 0), 0);
+const issues = new Set(rounds.map((r) => r.issue)).size;
+const topInvestors = tally(rounds, (r) => r.investorList).filter(([, n]) => n > 1).slice(0, 12);
+const topSectors = tally(rounds, (r) => (r.sector && r.sector !== '—' ? [r.sector] : [])).filter(([, n]) => n > 1).slice(0, 10);
+const investorCount = new Set(rounds.flatMap((r) => r.investorList)).size;
+const stages = STAGE_ORDER.filter((s) => rounds.some((r) => r.stage === s));
+const short = (d: Date) => formatDate(d, { day: 'numeric', month: 'short', year: 'numeric' });
+const dash = (t: string) => (t && t !== '—' ? t : '—');
+---
+<Base
+  title="Funding tracker"
+  description={`Every Indian startup funding round covered in ${SITE.name}: amounts, rounds, investors and sectors, searchable.`}
+>
+  <h1 class="page-title">Who raised</h1>
+  <p class="page-lede">Every Indian startup round we've covered, from every issue. Search by startup, investor or sector.</p>
+
+  <dl class="fstats">
+    <div><dt>Rounds</dt><dd>{rounds.length}</dd></div>
+    <div><dt>Disclosed, approx.</dt><dd>{formatUsdMn(totalUsd)}</dd></div>
+    <div><dt>Issues</dt><dd>{issues}</dd></div>
+    <div><dt>Investors</dt><dd>{investorCount}</dd></div>
+  </dl>
+
+  {(topInvestors.length > 0 || topSectors.length > 0) && (
+    <div class="fchips">
+      {topInvestors.length > 0 && (
+        <div>
+          <h2 class="mono">Most active investors</h2>
+          <ul>{topInvestors.map(([name, n]) => <li><button type="button" data-q={name}>{name} <span>{n}</span></button></li>)}</ul>
+        </div>
+      )}
+      {topSectors.length > 0 && (
+        <div>
+          <h2 class="mono">Sectors</h2>
+          <ul>{topSectors.map(([name, n]) => <li><button type="button" data-q={name}>{name} <span>{n}</span></button></li>)}</ul>
+        </div>
+      )}
+    </div>
+  )}
+
+  <form class="ffilter" role="search" onsubmit="return false">
+    <label>
+      <span class="mono">Search</span>
+      <input type="search" id="fq" placeholder="Startup, investor or sector" autocomplete="off" />
+    </label>
+    <label>
+      <span class="mono">Round</span>
+      <select id="fstage">
+        <option value="">All rounds</option>
+        {stages.map((s) => <option value={s}>{s}</option>)}
+      </select>
+    </label>
+    <label>
+      <span class="mono">Sort</span>
+      <select id="fsort">
+        <option value="date">Newest first</option>
+        <option value="amount">Largest first</option>
+      </select>
+    </label>
+    <p class="mono muted" id="fcount" aria-live="polite">{rounds.length} rounds</p>
+  </form>
+
+  <div class="sec__body--table ftable">
+    <table>
+      <thead>
+        <tr><th>Startup</th><th>Amount</th><th>Round</th><th>Investors</th><th>Sector</th><th>Issue</th></tr>
+      </thead>
+      <tbody id="frows">
+        {rounds.map((r, i) => (
+          <tr
+            data-i={i}
+            data-usd={r.usdMn ?? -1}
+            data-stage={r.stage}
+            data-text={[r.name, r.investors, r.sector, r.round].join(' ').toLowerCase()}
+          >
+            <td>{r.link ? <a href={r.link}>{r.name}</a> : r.name}</td>
+            <td>{dash(r.amount)}</td>
+            <td>{dash(r.round)}</td>
+            <td>{dash(r.investors)}</td>
+            <td>{dash(r.sector)}</td>
+            <td><a href={`/issues/${r.slug}/#funding-roundup`}>No. {r.issue}<span class="muted"> · {short(r.date)}</span></a></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="fempty" id="fempty" hidden>No rounds match.</p>
+  </div>
+
+  <p class="fnote muted">
+    Amounts are as reported by the linked publisher; "—" means it wasn't disclosed. The total and the size
+    sort convert ₹ at ₹{INR_PER_USD}/$ for comparison only. Weekly totals from other trackers differ because
+    each counts deals differently.
+  </p>
+
+  <script>
+    const q = document.getElementById('fq') as HTMLInputElement;
+    const stage = document.getElementById('fstage') as HTMLSelectElement;
+    const sort = document.getElementById('fsort') as HTMLSelectElement;
+    const body = document.getElementById('frows')!;
+    const count = document.getElementById('fcount')!;
+    const empty = document.getElementById('fempty')!;
+    const rows = [...body.querySelectorAll<HTMLTableRowElement>('tr')];
+
+    function apply() {
+      const words = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      let shown = 0;
+      for (const r of rows) {
+        const ok =
+          (!stage.value || r.dataset.stage === stage.value) && words.every((w) => r.dataset.text!.includes(w));
+        r.hidden = !ok;
+        if (ok) shown++;
+      }
+      const ordered = [...rows].sort((a, b) =>
+        sort.value === 'amount' ? Number(b.dataset.usd) - Number(a.dataset.usd) : Number(a.dataset.i) - Number(b.dataset.i),
+      );
+      body.append(...ordered);
+      count.textContent = `${shown} round${shown === 1 ? '' : 's'}`;
+      empty.hidden = shown > 0;
+      const url = new URL(location.href);
+      q.value ? url.searchParams.set('q', q.value) : url.searchParams.delete('q');
+      history.replaceState(null, '', url);
+    }
+    q.addEventListener('input', apply);
+    stage.addEventListener('change', apply);
+    sort.addEventListener('change', apply);
+    document.querySelectorAll<HTMLButtonElement>('.fchips button').forEach((b) =>
+      b.addEventListener('click', () => {
+        q.value = b.dataset.q!;
+        apply();
+        q.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }),
+    );
+    const initial = new URLSearchParams(location.search).get('q');
+    if (initial) {
+      q.value = initial;
+      apply();
+    }
+  </script>
+</Base>

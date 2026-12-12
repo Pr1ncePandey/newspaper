@@ -312,6 +312,7 @@ def main():
                 "buzz": it.get("buzz") or 0.0, "social": social,
                 "is_social": bool(it.get("engagement_label")),
                 "watch": sorted({watch_names[m] for m in watch_re.findall(title + " " + summary)}) if watch_re else [],
+                "image": it.get("image"), "image_credit": publisher if it.get("image") else None,
                 "_text": text,
             }
             story["bucket"], story["india"] = classify(story, source, cfg)
@@ -360,6 +361,8 @@ def main():
             m["amount_usd_mn"] = m["amount_usd_mn"] or s["amount_usd_mn"]
             if not m["summary"] and s["summary"]:
                 m["summary"] = s["summary"]
+            if not m["image"] and s["image"]:  # e.g. the lab's own post about a story outlets covered
+                m["image"], m["image_credit"] = s["image"], s["image_credit"]
             if m["bucket"] == "ai_global" and s["india_text"]:
                 m["bucket"] = "ai_india"
             break
@@ -423,6 +426,8 @@ def main():
                    "" if not m["also"] else "s", " · also: " + also if also else "")]
         if m["watch"]:
             out.append("  watch: %s  " % ", ".join(m["watch"]))
+        if m["image"]:
+            out.append("  image: %s (credit: %s)  " % (m["image"], m["image_credit"]))
         if m["social"]:
             out.append("  buzz: %s  " % " · ".join("[%s](%s)" % (x["label"], x["link"]) for x in m["social"][:4]))
         if m["summary"]:
