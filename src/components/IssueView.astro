@@ -36,8 +36,8 @@ for (const s of sections) {
     index.push({
       label: s.meta.label,
       scope: s.meta.scope,
-      title: `${funding.length} rounds this issue, led by ${top.name} at ${top.amount}`,
-      dek: funding.slice(1, 4).map((r) => `${r.name} ${r.amount}`).join(' · '),
+      title: `${funding.length} round${funding.length === 1 ? '' : 's'} this issue, led by ${top.name}${top.amount && ` at ${top.amount}`}`,
+      dek: funding.slice(1, 4).map((r) => `${r.name} ${r.amount}`.trim()).join(' · '),
       href: `#${s.id}`,
     });
     continue;

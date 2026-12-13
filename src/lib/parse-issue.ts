@@ -2,10 +2,13 @@
 // sections (## headings), stories (### headings) and funding rows (front-page index, /funding).
 // The Markdown format itself is documented in CLAUDE.md.
 import { Marked } from 'marked';
-import { sectionMeta, type SectionMeta } from '../site.config';
-import { formatUsdMn, isRupees, toUsdMn, INR_PER_USD } from './money';
+import { sectionMeta, type SectionMeta } from '../site.config.ts';
+import { formatUsdMn, isRupees, toUsdMn, INR_PER_USD } from './money.ts';
 
 const md = new Marked({ gfm: true });
+
+// A Markdown link: [text](url). The URL may contain one level of brackets, as on Wikipedia.
+const LINK = String.raw`\[([^\]]*)\]\(((?:[^()]|\([^()]*\))*)\)`;
 
 export interface Story {
   id: string;
@@ -28,7 +31,7 @@ export interface Section {
 export interface FundingRow {
   name: string;
   link?: string;
-  amount: string;
+  amount: string; // '' when unknown ("—" in the table); same for the three below
   round: string;
   investors: string;
   sector: string;
@@ -84,8 +87,7 @@ function render(markdown: string): string {
 
 function plain(markdown: string): string {
   return markdown
-    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
-    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(new RegExp(`!?${LINK}`, 'g'), (link, text) => (link.startsWith('!') ? '' : text))
     .replace(/[*_`>#|]/g, '')
     .replace(/\s+/g, ' ')
     .trim();
@@ -94,7 +96,7 @@ function plain(markdown: string): string {
 function teaser(markdown: string, max = 120): string {
   const first = markdown.split(/\n\s*\n/).find((b) => b.trim() && !/^(\*Sources?:|!\[)/.test(b.trim())) ?? '';
   const text = plain(first);
-  const sentence = text.match(/^.*?[.!?](\s|$)/)?.[0].trim() ?? text;
+  const sentence = text.match(/^.*?(?<!\b(?:Rs|U\.S|U\.K|Mr|Ms|Dr|vs))[.!?](\s|$)/)?.[0].trim() ?? text;
   const out = sentence.length <= max ? sentence : sentence.slice(0, max).replace(/\s+\S*$/, '') + '…';
   return out;
 }
@@ -121,6 +123,8 @@ function parseLead(markdown: string): Lead {
   };
 }
 
+const known = (cell = '') => plain(cell).replace(/^[—–-]$/, '');
+
 function parseFunding(markdown: string): FundingRow[] {
   const rows: FundingRow[] = [];
   const tableLines = markdown.split('\n').filter((l) => l.trim().startsWith('|'));
@@ -128,14 +132,14 @@ function parseFunding(markdown: string): FundingRow[] {
     // skip the header and the |---| separator
     const cells = line.split('|').slice(1, -1).map((c) => c.trim());
     if (cells.length < 2) continue;
-    const m = cells[0].match(/\[([^\]]+)\]\(([^)]+)\)/);
+    const m = cells[0].match(LINK);
     rows.push({
       name: m ? m[1] : plain(cells[0]),
       link: m ? m[2] : undefined,
-      amount: plain(cells[1]),
-      round: plain(cells[2] ?? ''),
-      investors: plain(cells[3] ?? ''),
-      sector: plain(cells[4] ?? ''),
+      amount: known(cells[1]),
+      round: known(cells[2]),
+      investors: known(cells[3]),
+      sector: known(cells[4]),
     });
   }
   return rows;
@@ -183,7 +187,7 @@ function parseSection(chunk: string): Section {
         text = text.slice(0, also);
       }
     }
-    const link = heading.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    const link = heading.match(`^${LINK}$`);
     const title = link ? link[1] : plain(heading);
     stories.push({ id: slugify(title), title, link: link?.[2], html: render(text), dek: teaser(text) });
   });

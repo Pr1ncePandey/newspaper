@@ -2,7 +2,7 @@
 """Collect and rank candidate stories for the next issue of Tech Calorie.
 
 Reads ~75 RSS/Atom feeds listed in scripts/sources.yaml, keeps items published since the
-last issue, merges the same story covered by several outlets, decides for each story
+day before the last issue, merges the same story covered by several outlets, decides for each story
 whether it's Indian or global and which section it belongs to, ranks everything, and
 picks a suggested line-up that follows the editorial mix:
 
@@ -14,7 +14,7 @@ Writes:
   drafts/news-<date>.json  every story with its scores, machine-readable
 
 Usage:
-  .venv/bin/python scripts/fetch_news.py                 # since the latest published issue
+  .venv/bin/python scripts/fetch_news.py                 # since the day before the latest published issue
   .venv/bin/python scripts/fetch_news.py --since 2026-12-08
   .venv/bin/python scripts/fetch_news.py --days 4
 """
@@ -27,6 +27,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from difflib import SequenceMatcher
+from functools import lru_cache
 from pathlib import Path
 
 import yaml
@@ -55,6 +56,12 @@ NOT_A_ROUND = re.compile(r"\b(anchor|ipo|block deal|stake sale|sells?|offloads?|
                          r"revenue|profit|loss|market cap|shares?)\b", re.I)
 VALUATION = re.compile(r"\b(?:at|valued at|valuation of|post-money of)\s+(?:a\s+)?(?:\$|us\$|₹|rs\.?)\s?[\d.,]+\s?"
                        r"(?:mn|million|bn|billion|cr|crore|b|m)?\s*(?:valuation)?", re.I)
+# Headline words that many unrelated stories share, so they never identify one.
+FILLER = set("""led lead leads raises raise raised secures closes invests invested launches becomes update ipo ipos
+first day fund funds deal deals market markets trends investment investments investor investors group tech new-age
+ipo-bound chief officer stake profit revenue silicon valley exclusive now data one can help big biggest year era
+u.s china chinese san francisco""".split())
+RAISED = re.compile(r"\b(raises?|raised|secures?|secured|bags|nets|gets|lands|closes)\b", re.I)
 RARE_DF = 12  # an entity in at most this many headlines this period counts as distinctive
 STOPWORDS = set("""a an the and or of to in on for with from by at as is are was were be been its it this that
 new says said report reports after over into amid how why what who will can may could would india indian
@@ -84,13 +91,17 @@ def latest_issue_date():
 
 # ───────────────────────── text helpers ─────────────────────────
 
-def padded(text):
-    """Lowercase with spaces around, so keyword ' ai ' matches at the edges too."""
-    return " %s " % re.sub(r"\s+", " ", text.lower())
+@lru_cache(maxsize=None)
+def keyword_re(word):
+    """Matches from the start of a word: "regulat" finds "regulation", but "agi" doesn't find "magic".
+    Short keywords and ones with a trailing space must be the whole word (a plural is fine)."""
+    stem = word.strip()
+    whole = len(stem) <= 4 or word.endswith(" ")
+    return re.compile(r"(?<!\w)%s%s" % (re.escape(stem), r"(?:e?s)?(?!\w)" if whole else ""), re.I)
 
 
 def matches(text, words):
-    return [w for w in words if w in text]
+    return [w for w in words if keyword_re(w).search(text)]
 
 
 def normalise_title(title):
@@ -99,25 +110,42 @@ def normalise_title(title):
     return re.sub(r"[^a-z0-9₹$ ]+", " ", title).strip()
 
 
-def entities(title):
-    """Distinctive words: capitalised names and money-like numbers (not years), minus filler."""
+def entities(title, ignore=frozenset()):
+    """Distinctive words: capitalised names and money-like numbers (not years), minus filler and `ignore`."""
     words = re.findall(r"[A-Z][\w&.-]+|\d[\d.,]*", title)
     out = set()
     for w in words:
         w = w.lower().strip(".,")
-        if w in STOPWORDS or re.fullmatch(r"(19|20)\d\d", w) or len(w) < 2:
+        if w in STOPWORDS or w in FILLER or w in ignore or re.fullmatch(r"(19|20)\d\d|fy\d+|[hq]\d", w) or len(w) < 2:
             continue
         out.add(w)
     return out
 
 
+def raiser(title, ignore=frozenset()):
+    """Names before the verb in "Fintech startup Foo raises $5 Mn", in order: who raised the money."""
+    verb = RAISED.search(title)
+    names = entities(title[:verb.start()], ignore) if verb else ()
+    return sorted((n for n in names if n[0].isalpha()), key=title.lower().rfind)
+
+
 def same_story(a, b, df):
+    x, y = a["amount_usd_mn"], b["amount_usd_mn"]
+    ra, rb = a["_raiser"], b["_raiser"]
+    if x and y and ra and rb:  # two funding rounds: the company and the sum decide
+        if ra[-1] not in rb and rb[-1] not in ra:
+            return False
+        if abs(x - y) <= 0.1 * max(x, y):  # ₹ and $ figures for one round differ a little
+            return True
     if SequenceMatcher(None, a["_key"], b["_key"]).ratio() > 0.78:
         return True
     ta, tb = set(a["_key"].split()) - STOPWORDS, set(b["_key"].split()) - STOPWORDS
     if ta and tb and len(ta & tb) / len(ta | tb) > 0.55:
         return True
-    # Same names + same number ("Oolka", "45") usually means the same deal, worded differently.
+    if not ta or not tb or len(ta & tb) / min(len(ta), len(tb)) < 0.4:
+        return False  # sharing a name or two isn't enough when the rest of the headline differs
+    if x and y and abs(x - y) > 0.5 * max(x, y):
+        return False  # same people, very different sums: a different deal
     shared = a["_ent"] & b["_ent"]
     names = [s for s in shared if s[0].isalpha()]
     numbers = [s for s in shared if s[0].isdigit()]
@@ -210,9 +238,7 @@ def classify(story, source, cfg):
         return "funding", True
     if category == "policy" or (is_policy and not is_ai and not is_startup):
         return ("policy", True) if is_india else (None, False)
-    if category == "ai" or (is_ai and not is_startup):
-        if not is_ai and category == "ai" and source.get("scope") == "global":
-            return None, is_india
+    if is_ai and (category == "ai" or not is_startup):
         return ("ai_india" if is_india else "ai_global"), is_india
     if is_india and (is_startup or category in ("startups", "funding")):
         return "startups", True
@@ -243,14 +269,29 @@ def rank(story, now):
 
 # ───────────────────────── main ─────────────────────────
 
+def load_config():
+    cfg = yaml.safe_load(SOURCES.read_text(encoding="utf-8"))
+    words = sorted((re.escape(m) for m in cfg["india_markers"] if m != "₹"), key=len, reverse=True)
+    cfg["_india_re"] = re.compile(r"₹|(?<![\w])(?:%s)(?![\w])" % "|".join(words), re.I)
+    cfg["_roundup_re"] = "|".join(re.escape(x) for x in cfg.get("roundup_patterns", []))
+    return cfg
+
+
+def generic_names(cfg, watch_names):
+    """Investors, places and sector words: they appear in headlines about many different companies."""
+    phrases = list(watch_names) + cfg["india_markers"] + cfg["keywords"]["funding"] + cfg["keywords"]["startups"]
+    words = {w.lower().strip(".,") for p in phrases for w in p.split()}
+    return words | {w + "-based" for w in words}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--since", help="YYYY-MM-DD (IST). Default: date of the latest published issue.")
+    ap.add_argument("--since", help="YYYY-MM-DD (IST). Default: the day before the latest published issue.")
     ap.add_argument("--days", type=int, help="Look back this many days instead of --since.")
     ap.add_argument("--more", type=int, default=15, help="Extra candidates listed per section after the picks.")
     args = ap.parse_args()
 
-    cfg = yaml.safe_load(SOURCES.read_text(encoding="utf-8"))
+    cfg = load_config()
     mix = cfg["mix"]
     keywords = cfg["keywords"]
     excluded = {x.lower() for x in cfg.get("exclude_publishers", [])}
@@ -262,9 +303,7 @@ def main():
             watch_names[n] = e["name"]
     watch_re = re.compile(r"(?<![\w])(%s)(?![\w])" % "|".join(
         re.escape(n) for n in sorted(watch_names, key=len, reverse=True))) if watch_names else None
-    words = sorted((re.escape(m) for m in cfg["india_markers"] if m != "₹"), key=len, reverse=True)
-    cfg["_india_re"] = re.compile(r"₹|(?<![\w])(?:%s)(?![\w])" % "|".join(words), re.I)
-    cfg["_roundup_re"] = "|".join(re.escape(x) for x in cfg.get("roundup_patterns", []))
+    ignore = generic_names(cfg, watch_names)
     sources = [s for s in cfg["sources"] if not s.get("disabled")]
 
     now = datetime.now(IST)
@@ -273,7 +312,9 @@ def main():
     elif args.since:
         since = datetime.fromisoformat(args.since).replace(tzinfo=IST)
     else:
-        since = latest_issue_date() or now - timedelta(days=4)
+        # A day of overlap, because an issue is usually written the day before its date.
+        latest = latest_issue_date()
+        since = latest - timedelta(days=1) if latest else now - timedelta(days=4)
 
     load_env()
     with ThreadPoolExecutor(max_workers=12) as pool:
@@ -292,7 +333,7 @@ def main():
             if publisher.lower() in excluded:
                 continue
             summary = it.get("summary") or ""
-            text = padded(title + " " + summary)
+            text = title + " " + summary
             hits = {g: matches(text, words) for g, words in keywords.items()}
             f = source.get("filter")
             if f:
@@ -307,7 +348,7 @@ def main():
                 "published": published.astimezone(IST).isoformat(timespec="minutes"),
                 "summary": summary, "weight": source.get("weight", 2), "hits": hits,
                 "relevance": sum(len(v) for v in hits.values()),
-                "noise": matches(text, cfg.get("noise", [])),
+                "noise": matches(title, cfg.get("noise", [])),
                 "amount_usd_mn": round_usd_mn(title, summary, mix["inr_per_usd"]),
                 "buzz": it.get("buzz") or 0.0, "social": social,
                 "is_social": bool(it.get("engagement_label")),
@@ -323,14 +364,15 @@ def main():
         health.append((source["name"], len(items), kept, "skipped: " + error if skipped else error))
 
     # Merge duplicates. The copy from the highest-weight source becomes primary;
-    # the others become "also covered by". A story is Indian if any copy is.
+    # the others become "also covered by". The primary copy decides an AI story's section.
     df = {"__rare__": max(RARE_DF, len(stories) // 60)}  # "rare" scales with how much news there is
     for s in stories:
-        for e in entities(s["title"]):
+        for e in entities(s["title"], ignore):
             df[e] = df.get(e, 0) + 1
     merged = []
     for s in sorted(stories, key=lambda s: (-s["weight"], s["published"])):
-        s["_key"], s["_ent"] = normalise_title(s["title"]), entities(s["title"])
+        s["_key"], s["_ent"] = normalise_title(s["title"]), entities(s["title"], ignore)
+        s["_raiser"] = raiser(s["title"], ignore)
         s["_tok"] = (set(s["_key"].split()) - STOPWORDS) | s["_ent"]
         s["_url"] = url_key(s["link"])
         for m in merged:
@@ -355,7 +397,7 @@ def main():
                 m["also"].append({"publisher": s["publisher"], "link": s["link"]})
             if s["feeds"][0] not in m["feeds"]:
                 m["feeds"].append(s["feeds"][0])
-            m["india"] = m["india"] or s["india_text"] or (s["india"] and not m["bucket"].startswith("ai"))
+            m["india"] = m["india"] or (s["india"] and not m["bucket"].startswith("ai"))
             m["relevance"] = max(m["relevance"], s["relevance"])
             m["watch"] = sorted(set(m["watch"]) | set(s["watch"]))
             m["amount_usd_mn"] = m["amount_usd_mn"] or s["amount_usd_mn"]
@@ -363,8 +405,6 @@ def main():
                 m["summary"] = s["summary"]
             if not m["image"] and s["image"]:  # e.g. the lab's own post about a story outlets covered
                 m["image"], m["image_credit"] = s["image"], s["image_credit"]
-            if m["bucket"] == "ai_global" and s["india_text"]:
-                m["bucket"] = "ai_india"
             break
         else:
             merged.append(dict(s, also=[], _urls={s["_url"]}))
@@ -382,7 +422,7 @@ def main():
             continue
         first = re.search(r"[A-Z][\w&.-]+", m["title"])
         subject = first.group(0).lower().strip(".,") if first else ""
-        if not subject or subject in STOPWORDS or subject in lowercase or df.get(subject, 0) > rare_df:
+        if subject in lowercase or not 0 < df.get(subject, 0) <= rare_df:  # 0: filler, a place or an investor
             continue
         for o in lenders:
             if re.search(r"(?<![\w])%s(?![\w])" % re.escape(subject), o["title"].lower()):
@@ -397,7 +437,7 @@ def main():
                 m["also"].remove(direct)
                 m["also"].insert(0, {"publisher": m["publisher"], "link": m["link"]})
                 m["publisher"], m["link"] = direct["publisher"], direct["link"]
-        for k in ("_key", "_ent", "_tok", "_url", "_urls", "_text", "hits", "is_social"):
+        for k in ("_key", "_ent", "_raiser", "_tok", "_url", "_urls", "_text", "hits", "is_social"):
             m.pop(k, None)
         m["rank"] = rank(m, now)
     merged.sort(key=lambda m: -m["rank"])

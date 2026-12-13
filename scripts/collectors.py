@@ -2,7 +2,7 @@
 normalised items:
 
   {title, link, summary, published (aware datetime), publisher (optional),
-   engagement (int, optional), engagement_label (str, optional), discussion (url, optional),
+   engagement_label (str, optional), discussion (url, optional),
    buzz (float, optional: engagement on a log scale, used in ranking),
    image (url, optional: only from official sources, see `official` in sources.yaml)}
 
@@ -214,7 +214,6 @@ def collect_hn(source, since):
             "summary": "",
             "published": parse_time(h.get("created_at")),
             "publisher": "Hacker News",
-            "engagement": points,
             "engagement_label": "HN %d points, %d comments" % (points, comments),
             "discussion": thread,
             "buzz": buzz(points, 2.0),
@@ -247,7 +246,6 @@ def _bsky_post_item(post, min_likes):
         "summary": clean(text if link else external.get("description") or text),
         "published": parse_time(record.get("createdAt") or post.get("indexedAt")),
         "publisher": "%s (Bluesky)" % (author.get("displayName") or handle),
-        "engagement": likes + 2 * reposts,
         "engagement_label": "Bluesky %d likes, %d reposts" % (likes, reposts),
         "discussion": post_url,
         "buzz": buzz(likes + 2 * reposts, 1.5),
@@ -327,7 +325,6 @@ def collect_hf_models(source, since):
             "summary": "%s · %d likes · trending score %d" % (task, likes, score),
             "published": parse_time(m.get("createdAt")) if parse_time(m.get("createdAt")) and parse_time(m.get("createdAt")) >= since else now,
             "publisher": "Hugging Face",
-            "engagement": score,
             "engagement_label": "HF trending score %d" % score,
             "buzz": buzz(score, 1.5),
         })
@@ -349,7 +346,6 @@ def collect_hf_papers(source, since):
             "summary": clean(paper.get("summary") or paper.get("ai_summary"), 300),
             "published": parse_time(p.get("publishedAt") or paper.get("publishedAt")),
             "publisher": "Hugging Face Papers",
-            "engagement": upvotes,
             "engagement_label": "HF %d upvotes" % upvotes,
             "buzz": buzz(upvotes, 1.5),
             "image": p.get("thumbnail") if _is_image(p.get("thumbnail")) else None,  # HF's own card
@@ -381,7 +377,6 @@ def collect_github(source, since):
                 "summary": "%s · %d stars since %s" % (r.get("language") or "code", stars, r["created_at"][:10]),
                 "published": parse_time(r.get("created_at")),
                 "publisher": "GitHub",
-                "engagement": stars,
                 "engagement_label": "GitHub %d stars" % stars,
                 "buzz": buzz(stars, 1.0),
                 "image": "https://opengraph.githubassets.com/1/%s" % r["full_name"],  # GitHub's own card

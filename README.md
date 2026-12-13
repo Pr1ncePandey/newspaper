@@ -7,6 +7,7 @@ AI & startup news from India, twice a week. A static site built with [Astro](htt
 npm run setup        # installs Node packages + Python venv for the news script
 npm run dev          # preview at http://localhost:4321
 ```
+The Python commands in `package.json` use Windows paths. On a Mac or Linux, change `.venv\\Scripts\\python` to `.venv/bin/python` there.
 
 ## Making an issue (with Claude Code)
 During the week:
@@ -26,6 +27,7 @@ By hand: `npm run news`, read `drafts/news-<date>.md`, write the issue file, set
 1. Create a free GitHub account, then a **new private or public repo** called `tech-calorie`.
 2. Push this folder:
    ```sh
+   git init
    git add -A && git commit -m "Initial site"
    git branch -M main
    git remote add origin https://github.com/<you>/tech-calorie.git

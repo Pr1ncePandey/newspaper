@@ -159,7 +159,7 @@ sources:
 
   # ═════════════════ WATCHLIST (scripts/watchlist.yaml) ═════════════════
   # ~100 Indian VCs and other investors. Stories mentioning them also get a ranking boost.
-  - { name: "Watchlist · news searches", type: watchlist_news, scope: india, category: startups, weight: 1, assume_india: true }
+  - { name: "Watchlist · news searches", type: watchlist_news, scope: india, category: startups, weight: 1 }  # these investors also fund foreign startups
   - { name: "Watchlist · blogs", type: watchlist_feeds, scope: india, category: analysis, weight: 2 }
 
   # ═════════════════ BUILDERS' RADAR (trending with builders) ═════════════════
@@ -193,28 +193,29 @@ india_markers: [india, indian, indians, bharat, bengaluru, bangalore, mumbai, de
   wipro, tcs, hcltech, "tech mahindra", flipkart, zomato, swiggy, paytm, zepto, phonepe, razorpay, nifty, sensex,
   "dalal street", "lok sabha", "rajya sabha", modi, vaishnaw]
 
-# Used for `filter` sources, section detection and ranking.
+# Used for `filter` sources, section detection and ranking. Keywords match from the start of a word
+# ("layoff" finds "layoffs"). Ones of 4 letters or fewer, or with a trailing space, must be the whole word.
 keywords:
-  ai: [" ai ", " ai-", " ai,", " ai.", "a.i.", "artificial intelligence", "genai", "generative", "llm", "language model",
+  ai: ["ai", "a.i.", "artificial intelligence", "genai", "generative", "llm", "language model",
        "machine learning", "openai", "chatgpt", "anthropic", "claude", "gemini", "deepmind", "mistral", "xai", "grok",
        "llama", "deepseek", "qwen", "nvidia", "sarvam", "krutrim", "indiaai", "gpu", "chatbot", "agentic", "ai agent",
        "data centre", "data center", "superintelligence", "agi", "transformer", "inference", "fine-tun", "copilot"]
   funding: ["raises", "raised", "funding", "series a", "series b", "series c", "series d", "series e", "seed round",
             "pre-seed", "pre-series", "valuation", "unicorn", "led by", "venture capital", "vc fund", "first close",
             "final close", "debt funding", "bridge round"]
-  startups: ["startup", "start-up", "founder", "co-founder", "new-age", "layoff", "lays off", "shuts down", "acquires",
-             "acquisition", "acqui-hire", " ipo", "drhp", "listing", "d2c", "fintech", "edtech", "healthtech", "saas",
+  startups: ["startup", "start-up", "founder", "cofounder", "new-age", "layoff", "lays off", "shuts down", "acquires",
+             "acquisition", "acqui-hire", "ipo", "drhp", "listing", "d2c", "fintech", "edtech", "healthtech", "saas",
              "quick commerce", "deeptech", "spacetech", "defence tech", "unicorn", "incubator", "accelerator"]
   # Stricter startup test for general business feeds, so big-company news stays out.
-  startup_core: ["startup", "start-up", "founder", "new-age", "unicorn", "venture capital", " vc ", " vcs ",
+  startup_core: ["startup", "start-up", "founder", "new-age", "unicorn", "venture capital", "vc",
                  "seed round", "pre-seed", "series a", "series b", "series c", "series d", "angel investor",
                  "incubator", "accelerator", "early-stage", "growth-stage"]
-  policy: ["meity", "dpiit", "sebi", "rbi", "trai", "cci ", "regulation", "regulator", "policy", "dpdp",
-           "data protection", "ministry", "government", " bill", "guidelines", "framework", "consultation",
+  policy: ["meity", "dpiit", "sebi", "rbi", "trai", "cci", "regulation", "regulator", "policy", "dpdp",
+           "data protection", "ministry", "government", "bill", "guidelines", "framework", "consultation",
            "startup india", "indiaai mission", "tax", "angel tax", "gst"]
 
-# Stories matching these are pushed down hard (gadget launches, deals, markets chatter, explainers).
-noise: ["smartphone", "price in india", "launch date", "specifications", "specs", "discount", " sale ", "deal of",
+# Headlines matching these are pushed down hard (gadget launches, deals, markets chatter, explainers).
+noise: ["smartphone", "price in india", "launch date", "specifications", "specs", "discount", "sale", "deal of",
         "best phones", "earbuds", "smartwatch", "iphone", "galaxy s", "pixel ", "oneplus", "redmi", "horoscope",
         "cricket", "gold rate", "stocks to buy", "share price target", "stock market today", "sensex today",
         "nifty today", "how to ", "top 10", "top 5", "explained:", "quiz", "webinar", "sponsored", "giveaway",

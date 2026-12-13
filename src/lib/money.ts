@@ -1,5 +1,5 @@
 // Round sizes: parse "$100 Mn" / "₹250 Cr" and convert ₹ to $ for comparison.
-import { INR_PER_USD } from '../site.config';
+import { INR_PER_USD } from '../site.config.ts';
 
 const isInr = (t: string) => /₹|Rs|INR/i.test(t);
 

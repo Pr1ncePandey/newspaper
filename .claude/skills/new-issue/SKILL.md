@@ -20,7 +20,7 @@ Follow `CLAUDE.md` for the editorial mix, section format and rules. Steps:
 4. **Propose The Lead.** Before writing it, give the user 2–3 candidate angles, one line each with the stories each angle would connect, and ask which they want, or whether they'll write it themselves. If the user said to go ahead without asking, pick the strongest angle.
 5. **Pictures.** Aim for one or two per section where they fit, following "Pictures" in CLAUDE.md:
    - use the digest's `image:` lines for chosen stories first
-   - for the biggest stories without one, find the company's, lab's or government body's own announcement (web search limited to its domain), then run `.venv/bin/python scripts/og_image.py <url>` to read the page's share image and alt text
+   - for the biggest stories without one, find the company's, lab's or government body's own announcement (web search limited to its domain), then run `.venv\Scripts\python scripts/og_image.py <url>` to read the page's share image and alt text
    - look at each picture before using it: skip generic banners and logos that aren't about the story
    - add it right under the `###` headline as `![Alt](url "Image: Credit")`, with real alt text. Never use news outlets' pages or photos.
 6. **Write the issue** with `draft: true`, following the section order and format in CLAUDE.md exactly. Leave out empty optional sections (AI: India, Policy Watch, Spotted on X, Bookshelf). Then write the `tldr` frontmatter ("The 60-second issue"): five one-line bullets drawn only from what the issue says.

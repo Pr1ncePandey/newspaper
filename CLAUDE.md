@@ -23,10 +23,11 @@ A free, twice-weekly online newspaper about **Indian startups and AI**, open to 
 - Funding tables automatically show "≈ $X Mn" under ₹ amounts, converted at `INR_PER_USD`, with a note under the table. Write amounts as reported; never type the $ conversion yourself.
 
 ## Commands
-- `npm run news` collects stories since the last published issue (`-- --days 4` or `-- --since 2026-12-08` to override)
+- `npm run news` collects stories since the day before the last published issue, so a few may repeat (`-- --days 4` or `-- --since 2026-12-08` to override)
 - `npm run x` fetches the posts listed in `inbox/x.md`
 - `npm run watchlist` re-checks the watchlist's websites, handles and feeds (run it after editing `scripts/watchlist.yaml`)
 - `npm run dev` previews at localhost:4321 (drafts are visible here only)
+- `npm test` checks story merging, sorting and issue parsing (run it after editing `scripts/` or `src/lib/parse-issue.ts`)
 - `npm run build` builds into `dist/` (run before every publish to catch frontmatter errors)
 
 ## Schedule
