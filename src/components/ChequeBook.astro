@@ -1,0 +1,63 @@
+---
+// The Cheque Book: the issue's `## Funding Roundup` table as a podium and a ledger by stage.
+// Amounts print exactly as reported. The $ value only decides the order.
+import type { ParsedIssue } from '../lib/parse-issue';
+import { bySize, stageOf, STAGE_ORDER } from '../lib/funding';
+
+interface Props {
+  parsed: ParsedIssue;
+}
+const { funding, fundingText } = Astro.props.parsed;
+const isDebt = (round: string) => stageOf(round) === 'Debt';
+const sorted = bySize(funding);
+const podium = sorted.slice(0, 3);
+const rest = sorted.slice(3);
+// Latest stage first; debt and undisclosed rounds close the ledger.
+const last = ['Other / undisclosed', 'Debt'];
+const order = [...STAGE_ORDER.filter((s) => !last.includes(s)).reverse(), ...last];
+const groups = order.map((stage) => ({ stage, rows: rest.filter((r) => stageOf(r.round) === stage) })).filter((g) => g.rows.length);
+const debt = funding.filter((r) => isDebt(r.round)).length;
+---
+<dl class="fstats cheque__stats">
+  <div><dt>Rounds</dt><dd>{funding.length}</dd></div>
+  {fundingText.total && (
+    <div><dt>{fundingText.total.includes('–') ? 'Total, depending on tracker' : 'Total, as reported'}</dt><dd>{fundingText.total}</dd></div>
+  )}
+  {debt > 0 && <div><dt>Debt, not equity</dt><dd>{debt} of {funding.length}</dd></div>}
+</dl>
+<div class="prose cheque__intro" set:html={fundingText.introHtml} />
+
+<ol class="podium">
+  {podium.map((r, i) => (
+    <li>
+      <span class="podium__rank" aria-hidden="true">{i + 1}</span>
+      <p class="podium__amount">{r.amount || 'Undisclosed'}</p>
+      <h3 class="podium__name">{r.link ? <a href={r.link}>{r.name}</a> : r.name} {isDebt(r.round) && <span class="stamp">Debt</span>}</h3>
+      {r.round && <p class="podium__round">{r.round}</p>}
+      {r.investors && <p class="podium__investors">{r.investors}</p>}
+      {r.sector && <p class="podium__sector">{r.sector}</p>}
+    </li>
+  ))}
+</ol>
+
+{groups.length > 0 && (
+  <div class="ledger">
+    {groups.map((g) => (
+      <section class="ledger__group">
+        <h3 class="ledger__stage">{g.stage}</h3>
+        <ul>
+          {g.rows.map((r) => (
+            <li>
+              <span class="ledger__name">{r.link ? <a href={r.link}>{r.name}</a> : r.name} {isDebt(r.round) && <span class="stamp">Debt</span>}</span>
+              <span class="ledger__amount">{r.amount || '—'}</span>
+              {r.investors && <span class="ledger__investors">{r.investors}</span>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+)}
+
+{fundingText.afterHtml && <div class="prose cheque__after" set:html={fundingText.afterHtml} />}
+<a class="more-link" href="/funding/">See the full funding tracker →</a>

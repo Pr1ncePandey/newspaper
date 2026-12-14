@@ -1,7 +1,7 @@
 // Run with: npm test
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseIssue } from './parse-issue.ts';
+import { parseFeatured, parseIssue } from './parse-issue.ts';
 
 const issue = parseIssue(`# Lead
 
@@ -31,9 +31,66 @@ test('links with brackets in the URL keep their title and link', () => {
   assert.equal(issue.funding[0].link, 'https://a.com/x_(y)');
 });
 
-test('teasers do not stop at Rs. or U.S.', () => {
-  assert.equal(wiki.dek, 'The company raised Rs. 50 crore.');
-  assert.equal(plain.dek, 'U.S. regulators cleared the deal.');
+test('a story splits into picture, text and sources', () => {
+  const [a, b, c] = parseIssue(`# L
+
+## AI: Global
+
+### [A](https://a.com)
+![Alt](https://a.com/p.jpg "Image: A")
+
+Text of A. *Source: Johnson & Co; also [CNBC](https://c.com), D*
+
+### [B](https://b.com)
+Text of B. *Sources: ET, Indian Startup News*
+
+### [C](https://c.com)
+Text of C. *Source: WSJ, via Bloomberg*
+`).sections[0].stories;
+  assert.match(a.figureHtml, /p\.jpg/);
+  assert.equal(a.textHtml, '<p>Text of A.</p>');
+  assert.deepEqual(a.source, { publisherHtml: 'Johnson &amp; Co', moreHtml: '<a href="https://c.com">CNBC</a>, D' });
+  assert.deepEqual(b.source, { publisherHtml: 'ET', moreHtml: 'Indian Startup News' });
+  assert.equal(b.figureHtml, '');
+  assert.deepEqual(c.source, { publisherHtml: 'WSJ, via Bloomberg', moreHtml: '' });
+});
+
+const total = (intro: string) => parseIssue(`# L\n\n## Funding Roundup\n\n${intro}\n\n| A | B |\n|---|---|\n| x | $1 Mn |\n\nAfter.`).fundingText;
+
+test('the funding total shows the range when trackers disagree', () => {
+  assert.equal(total('X says **$410 Mn**, Y says **$291 Mn**, Z **$403 Mn**. Two $100 Mn rounds.').total, '$291–410 Mn');
+  assert.equal(total('X says **$900 Mn**, Y **$1.2 Bn**.').total, '$900 Mn–$1.2 Bn');
+  assert.equal(total('X says **$410 Mn**.').total, '$410 Mn');
+  assert.equal(total('No figure.').total, '');
+  assert.equal(total('No figure.').afterHtml.trim(), '<p>After.</p>');
+});
+
+test("the Lead's first quote is the pull quote, and the rest keeps its order", () => {
+  const { lead } = parseIssue('# T\n\ndek\n\none\n\n> strong\n\ntwo\n\nthree');
+  assert.match(lead.pullHtml, /strong/);
+  assert.match(lead.introHtml, /one[\s\S]*two/);
+  assert.match(lead.moreHtml, /three/);
+});
+
+test('a book pick, with and without its meta lines', () => {
+  const book = (md: string) => parseIssue(`# L\n\n## Bookshelf\n\n${md}`).book;
+  const full = book('**[Title](https://p.com/b)** by A. B. Author\n\nThe note.\n\nPages: 224\nFor: founders who sell\nRemember: "one line"');
+  assert.deepEqual(full, {
+    title: 'Title', author: 'A. B. Author', link: 'https://p.com/b', noteHtml: '<p>The note.</p>\n',
+    pages: '224', readers: 'founders who sell', remember: 'one line',
+  });
+  assert.equal(book('**T** by A\n\nNote.\n\nPages: 10 · For: anyone')?.readers, 'anyone');
+  assert.equal(book('**T** by A\n\nNote.')?.pages, undefined);
+  assert.equal(parseIssue('# L').book, undefined);
+});
+
+test('the Featured list in books.md, ignoring its comment and the queue', () => {
+  const md = '## Up next\n#9 No | No\n## Featured\n<!-- "#<issue> Title | Author" -->\n';
+  assert.deepEqual(parseFeatured(md), []);
+  assert.deepEqual(parseFeatured(`${md}#2 Book | Jo\n- #3 Other | Al | note\n`), [
+    { issue: 2, title: 'Book', author: 'Jo' },
+    { issue: 3, title: 'Other', author: 'Al' },
+  ]);
 });
 
 test('an unknown amount or round is empty', () => {

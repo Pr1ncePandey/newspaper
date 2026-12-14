@@ -82,7 +82,6 @@ export function card({ kicker, title, footer }: CardInput): Promise<Uint8Array> 
           justifyContent: 'space-between', fontFamily: 'Plex', fontSize: 22, letterSpacing: 1, color: PAPER,
         },
         h('span', {}, (footer ?? SITE.tagline).toUpperCase()),
-        h('span', { color: ACCENT }, 'FREE TO READ'),
       ),
     ),
     W,

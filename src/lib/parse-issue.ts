@@ -1,9 +1,10 @@
 // Splits an issue's Markdown into the pieces the newspaper layout needs: the Lead,
-// sections (## headings), stories (### headings) and funding rows (front-page index, /funding).
+// sections (## headings), stories (### headings), funding rows (The Cheque Book, /funding)
+// and the book pick (/bookshelf).
 // The Markdown format itself is documented in CLAUDE.md.
 import { Marked } from 'marked';
 import { sectionMeta, type SectionMeta } from '../site.config.ts';
-import { formatUsdMn, isRupees, toUsdMn, INR_PER_USD } from './money.ts';
+import { toUsdMn } from './money.ts';
 
 const md = new Marked({ gfm: true });
 
@@ -14,8 +15,11 @@ export interface Story {
   id: string;
   title: string;
   link?: string;
-  html: string;
-  dek: string; // plain-text teaser for the front-page index
+  html: string; // the whole story
+  // The same story in pieces, for the cards:
+  figureHtml: string; // its picture, '' if none
+  textHtml: string; // without the picture and the source line
+  source?: { publisherHtml: string; moreHtml: string }; // who `link` goes to, and any other sources
 }
 
 export interface Section {
@@ -41,14 +45,33 @@ export interface Lead {
   title: string;
   dekHtml: string;
   introHtml: string; // shown on the front page
+  pullHtml: string; // the pull quote: the Lead's first `>` block, '' if none
   moreHtml: string; // behind "Read more"
   readMinutes: number;
+}
+
+export interface FundingText {
+  introHtml: string; // text above the table
+  afterHtml: string; // text below it
+  total: string; // "$291–410 Mn" when trackers disagree, "$410 Mn" when there's one figure, '' if none
+}
+
+export interface Book {
+  title: string;
+  author: string;
+  link?: string;
+  noteHtml: string;
+  pages?: string;
+  readers?: string; // who should read it
+  remember?: string; // one line to remember
 }
 
 export interface ParsedIssue {
   lead: Lead;
   sections: Section[];
   funding: FundingRow[];
+  fundingText: FundingText;
+  book?: Book;
   readMinutes: number; // whole issue
 }
 
@@ -93,14 +116,6 @@ function plain(markdown: string): string {
     .trim();
 }
 
-function teaser(markdown: string, max = 120): string {
-  const first = markdown.split(/\n\s*\n/).find((b) => b.trim() && !/^(\*Sources?:|!\[)/.test(b.trim())) ?? '';
-  const text = plain(first);
-  const sentence = text.match(/^.*?(?<!\b(?:Rs|U\.S|U\.K|Mr|Ms|Dr|vs))[.!?](\s|$)/)?.[0].trim() ?? text;
-  const out = sentence.length <= max ? sentence : sentence.slice(0, max).replace(/\s+\S*$/, '') + '…';
-  return out;
-}
-
 function blocks(markdown: string): string[] {
   return markdown
     .split(/\n\s*\n/)
@@ -112,12 +127,15 @@ function parseLead(markdown: string): Lead {
   const lines = markdown.trim().split('\n');
   const titleLine = lines.find((l) => l.startsWith('# ')) ?? '# Untitled';
   const rest = lines.filter((l) => l !== titleLine).join('\n');
-  const parts = blocks(rest);
+  const all = blocks(rest);
+  const pull = all.find((b) => b.startsWith('>'));
+  const parts = all.filter((b) => b !== pull);
   const words = plain(rest).split(' ').length;
   return {
     title: titleLine.slice(2).trim(),
     dekHtml: parts[0] ? render(parts[0]) : '',
     introHtml: render(parts.slice(1, 3).join('\n\n')),
+    pullHtml: pull ? render(pull) : '',
     moreHtml: render(parts.slice(3).join('\n\n')),
     readMinutes: Math.max(1, Math.ceil(words / 220)),
   };
@@ -145,28 +163,79 @@ function parseFunding(markdown: string): FundingRow[] {
   return rows;
 }
 
-/** Funding table: add an approximate $ figure after each ₹ amount, and a note on the rate under the table. */
-function withDollars(markdown: string): string {
-  let converted = false;
-  const lines = markdown.split('\n');
-  let row = 0;
-  const out = lines.map((line) => {
-    if (!line.trim().startsWith('|')) return line;
-    row++;
-    if (row <= 2) return line; // header and |---| separator
-    const cells = line.split('|');
-    const amount = cells[2] ?? '';
-    const usd = isRupees(amount) ? toUsdMn(amount) : null;
-    if (usd === null) return line;
-    converted = true;
-    cells[2] = ` ${amount.trim()} <span class="fx">≈ ${formatUsdMn(usd)}</span> `;
-    return cells.join('|');
+/** The week's total from the bold $ figures above the table. Trackers often disagree: show the range. */
+function fundingTotal(intro: string): string {
+  const found = [...intro.matchAll(/\*\*(\$([\d.,]+)\s*(Mn|Bn))\*\*/g)]
+    .map((m) => ({ text: m[1], number: m[2], unit: m[3], usd: toUsdMn(m[1]) ?? 0 }))
+    .sort((a, b) => a.usd - b.usd);
+  const [low, high] = [found[0], found.at(-1)];
+  if (!low || !high) return '';
+  if (low.usd === high.usd) return low.text;
+  return low.unit === high.unit ? `$${low.number}–${high.number} ${low.unit}` : `${low.text}–${high.text}`;
+}
+
+function parseFundingText(markdown: string): FundingText {
+  const lines = markdown.split('\n').slice(1); // drop the heading
+  const isRow = lines.map((l) => l.trim().startsWith('|'));
+  const first = isRow.indexOf(true);
+  const intro = lines.slice(0, first === -1 ? undefined : first).join('\n');
+  const after = first === -1 ? '' : lines.slice(isRow.lastIndexOf(true) + 1).join('\n');
+  return { introHtml: render(intro), afterHtml: render(after), total: fundingTotal(intro) };
+}
+
+/** `**Title** by Author` on the first line, then the note, then optional Pages / For / Remember lines. */
+function parseBook(markdown: string): Book | undefined {
+  const meta: Record<string, string> = {};
+  // Meta lines sit on their own lines, or together on one line split by " · ".
+  const kept = markdown.split('\n').filter((line) => {
+    const bits = line.split(' · ').map((b) => b.trim().match(/^(Pages|For|Remember):\s*(.+)$/));
+    if (!bits.every(Boolean)) return true;
+    for (const b of bits) meta[b![1]] = plain(b![2]).replace(/^["“](.*)["”]$/, '$1');
+    return false;
   });
-  if (!converted) return markdown;
-  // the note goes right after the table's last row
-  const last = out.map((l) => l.trim().startsWith('|')).lastIndexOf(true);
-  out.splice(last + 1, 0, '', `<p class="fx-note">≈ $ converts ₹ at ₹${INR_PER_USD}/$, for comparison only.</p>`);
-  return out.join('\n');
+  const body = kept.join('\n').trim();
+  const [head, ...rest] = body.split('\n');
+  const m = head.match(/\*\*(.+?)\*\*(.*)$/);
+  if (!m) return undefined;
+  return {
+    title: plain(m[1]),
+    author: plain(m[2]).replace(/^,?\s*by\s+/i, ''),
+    link: body.match(LINK)?.[2],
+    noteHtml: render(rest.join('\n')),
+    pages: meta.Pages,
+    readers: meta.For,
+    remember: meta.Remember,
+  };
+}
+
+/** The "## Featured" list in inbox/books.md: `#<issue> Title | Author`. */
+export function parseFeatured(markdown: string): { issue: number; title: string; author: string }[] {
+  const list = markdown.replace(/<!--[\s\S]*?-->/g, '').split(/^## Featured\s*$/m)[1] ?? '';
+  return [...list.matchAll(/^\s*(?:[-*]\s+)?#(\d+)\s+([^|\n]+?)\s*(?:\|\s*([^|\n]+?)\s*)?(?:\|.*)?$/gm)].map((m) => ({
+    issue: Number(m[1]),
+    title: m[2],
+    author: m[3] ?? '',
+  }));
+}
+
+/** Split a story's HTML into picture, text and sources for its card. */
+function storyParts(html: string): Pick<Story, 'figureHtml' | 'textHtml' | 'source'> {
+  const figureHtml = html.match(/<figure class="story__figure">[\s\S]*?<\/figure>/)?.[0] ?? '';
+  const line = html.match(/<p class="sources"><span class="sources__label">(Sources?)<\/span> ([\s\S]*?)<\/p>\s*$/);
+  const textHtml = html.replace(figureHtml, '').replace(line?.[0] ?? '', '').trim();
+  if (!line) return { figureHtml, textHtml };
+  // "Source: A; also B, C" or "Sources: A, B". The first one is where the headline links.
+  // A ";" that ends an HTML entity (&amp;) is not a separator.
+  const end = line[2].search(line[1] === 'Sources' ? /(?<!&#?\w+);|,/ : /(?<!&#?\w+);/);
+  const first = end === -1 ? line[2] : line[2].slice(0, end);
+  return {
+    figureHtml,
+    textHtml,
+    source: {
+      publisherHtml: first.replace(/<[^>]+>/g, '').trim(),
+      moreHtml: end === -1 ? '' : line[2].slice(end + 1).trim().replace(/^also\s+/i, ''),
+    },
+  };
 }
 
 function parseSection(chunk: string): Section {
@@ -189,7 +258,8 @@ function parseSection(chunk: string): Section {
     }
     const link = heading.match(`^${LINK}$`);
     const title = link ? link[1] : plain(heading);
-    stories.push({ id: slugify(title), title, link: link?.[2], html: render(text), dek: teaser(text) });
+    const html = render(text);
+    stories.push({ id: slugify(title), title, link: link?.[2], html, ...storyParts(html) });
   });
   const bullets = (preamble.match(/^\s*[-*] /gm) ?? []).length;
   const rows = parseFunding(preamble).length;
@@ -197,7 +267,7 @@ function parseSection(chunk: string): Section {
     id: slugify(name),
     name,
     meta: sectionMeta(name),
-    preambleHtml: render(/^Funding/i.test(name) ? withDollars(preamble) : preamble),
+    preambleHtml: render(preamble),
     stories,
     afterHtml,
     count: stories.length || rows || bullets,
@@ -208,11 +278,14 @@ export function parseIssue(body: string): ParsedIssue {
   const [leadChunk, ...sectionChunks] = body.split(/^## /m);
   const sections = sectionChunks.map(parseSection);
   const fundingChunk = sectionChunks.find((c) => /^Funding/i.test(c.trim())) ?? '';
+  const bookChunk = sectionChunks.find((c) => /^Bookshelf/i.test(c.trim()));
   const words = plain(body).split(' ').length;
   return {
     lead: parseLead(leadChunk),
     sections,
     funding: parseFunding(fundingChunk),
+    fundingText: parseFundingText(fundingChunk),
+    book: bookChunk ? parseBook(bookChunk.slice(bookChunk.indexOf('\n') + 1)) : undefined,
     readMinutes: Math.max(1, Math.round(words / 230)),
   };
 }

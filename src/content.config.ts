@@ -13,6 +13,12 @@ const issues = defineCollection({
       draft: z.boolean().default(false),
       // "The 60-second issue": about 5 one-line bullets covering the whole issue (inline Markdown allowed).
       tldr: z.array(z.string()).optional(),
+      // "The Week in Numbers" band: up to 5 figures taken from this issue's own reporting.
+      // Left out: the band shows the round count and the largest round instead.
+      numbers: z
+        .array(z.object({ value: z.coerce.string(), label: z.string(), note: z.string().optional() }))
+        .max(5)
+        .optional(),
       // Override the coverage window shown in the dateline, e.g. "Mon 7 – Sat 12 Dec". By default it
       // runs from the previous issue's date to the day before this one.
       covers: z.string().optional(),

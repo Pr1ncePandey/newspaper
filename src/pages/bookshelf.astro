@@ -1,0 +1,63 @@
+---
+import Base from '../layouts/Base.astro';
+import Cover from '../components/Cover.astro';
+import { getShelf } from '../lib/bookshelf';
+import { issueNo } from '../lib/issues';
+import { SITE } from '../site.config';
+
+const { picks, firstIssue } = await getShelf();
+const [current, ...shelf] = picks;
+const host = (url: string) => new URL(url).hostname.replace(/^www\./, '');
+const steps = [
+  { title: 'The editor reads it', text: 'Nothing goes on the shelf unread.' },
+  { title: 'One pick per issue', text: 'A single book, chosen for that issue.' },
+  { title: 'The note says who it’s for', text: 'So you can tell whether it’s for you before you start.' },
+];
+---
+<Base title="Bookshelf" description={`One book worth making time for, in every issue of ${SITE.name}.`}>
+  <h1 class="page-title">The Bookshelf</h1>
+  <p class="page-lede">One book worth making time for, every issue.</p>
+
+  {current ? (
+    <article class="pick">
+      <Cover title={current.title} author={current.author} issue={issueNo(current.issue)} />
+      <div class="pick__body">
+        <a class="chip chip--accent" href={`/issues/${current.slug}/`}>From Issue No. {issueNo(current.issue)}</a>
+        <h2 class="pick__title">{current.title}</h2>
+        {current.author && <p class="pick__author">by {current.author}</p>}
+        {current.noteHtml && <div class="prose" set:html={current.noteHtml} />}
+        {(current.pages || current.readers || current.remember) && (
+          <dl class="pick__meta">
+            {current.pages && <div><dt>Pages</dt><dd>{current.pages}</dd></div>}
+            {current.readers && <div><dt>Who should read it</dt><dd>{current.readers}</dd></div>}
+            {current.remember && <div><dt>One line to remember</dt><dd>{current.remember}</dd></div>}
+          </dl>
+        )}
+        {current.link && <a class="more-link" href={current.link}>See the book at {host(current.link)} ↗</a>}
+      </div>
+    </article>
+  ) : (
+    <div class="pick pick--empty">
+      <Cover issue={issueNo(firstIssue)} />
+      <div class="pick__body">
+        <h2 class="pick__title">The first pick lands with Issue No. {issueNo(firstIssue)}.</h2>
+      </div>
+    </div>
+  )}
+
+  {shelf.length > 0 && (
+    <section class="shelf" aria-labelledby="shelf-title">
+      <h2 id="shelf-title" class="sec__label">The shelf</h2>
+      <ul>
+        {shelf.map((p, i) => (
+          <li><a href={`/issues/${p.slug}/#bookshelf`}><Cover title={p.title} author={p.author} issue={issueNo(p.issue)} index={i + 1} /></a></li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="steps" aria-labelledby="steps-title">
+    <h2 id="steps-title" class="sec__label">How a book gets on the shelf</h2>
+    <ol>{steps.map((s) => <li><h3>{s.title}</h3><p>{s.text}</p></li>)}</ol>
+  </section>
+</Base>

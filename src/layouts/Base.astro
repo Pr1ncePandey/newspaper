@@ -5,10 +5,11 @@ import '@fontsource-variable/source-serif-4/standard-italic.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import '../styles/global.css';
+import Ticker from '../components/Ticker.astro';
 import Wordmark from '../components/Wordmark.astro';
-import { SITE } from '../site.config';
+import { SITE, SOURCES_SCANNED } from '../site.config';
 import type { Section } from '../lib/parse-issue';
-import { formatDate } from '../lib/issues';
+import { formatDate, issueNo } from '../lib/issues';
 
 interface Props {
   title?: string;
@@ -47,10 +48,10 @@ const links = [
   { href: '/', label: "Today's issue" },
   { href: '/archive/', label: 'Archive' },
   { href: '/funding/', label: 'Funding' },
+  { href: '/bookshelf/', label: 'Bookshelf' },
   { href: '/search/', label: 'Search' },
   { href: '/about/', label: 'About' },
 ];
-const issueNo = issue ? String(issue.issue).padStart(3, '0') : '';
 ---
 <!doctype html>
 <html lang="en-IN">
@@ -89,17 +90,17 @@ const issueNo = issue ? String(issue.issue).padStart(3, '0') : '';
     {masthead === 'full' ? (
       <header class="mast mast--full wrap">
         <nav class="toplinks" aria-label="Site">
-          {links.slice(1).map((l) => <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>)}
+          {links.map((l) => <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>)}
         </nav>
         <Wordmark size="full" />
         <div class="dateline">
           <span>
-            {issue && <>No. {issueNo} <span class="sep">/</span> {formatDate(issue.date)}</>}
+            {issue && <>No. {issueNo(issue.issue)} <span class="sep">/</span> {formatDate(issue.date)}</>}
             {covers && <><span class="sep">/</span> <span class="dateline__covers">Covers {covers}</span></>}
             {readMinutes && <><span class="sep">/</span> {readMinutes} min read</>}
             {issue?.draft && <span class="chip">Draft</span>}
           </span>
-          <span class="dateline__tags">{SITE.tags.join(' · ')}</span>
+          <span class="dateline__tagline">{SITE.tagline}</span>
         </div>
       </header>
     ) : (
@@ -110,7 +111,7 @@ const issueNo = issue ? String(issue.issue).padStart(3, '0') : '';
         </nav>
       </header>
     )}
-
+    <Ticker />
 
     {sections.length > 0 && (
       <nav class="secnav" aria-label="Sections">
@@ -121,24 +122,21 @@ const issueNo = issue ? String(issue.issue).padStart(3, '0') : '';
       </nav>
     )}
 
-    <main id="main" class="wrap">
+    <!-- The issue layout runs sections edge to edge; other pages keep one centred column. -->
+    <main id="main" class={sections.length > 0 ? 'sheet' : 'wrap'}>
       <slot />
     </main>
 
     <footer class="footer wrap">
       <span class="footer__brand">
         <Wordmark size="compact" />
-        {issue && <span class="mono">Issue {issueNo}</span>}
+        {issue && <span class="mono">Issue {issueNo(issue.issue)}</span>}
       </span>
       <nav aria-label="Footer">
-        <a href="/">Today's issue</a>
-        <a href="/archive/">Archive</a>
-        <a href="/funding/">Funding</a>
-        <a href="/search/">Search</a>
-        <a href="/about/">About</a>
-        <a href="/rss.xml">RSS</a>
+        {links.map((l) => <a href={l.href}>{l.label}</a>)}
       </nav>
-      <p class="footer__note">Curated stories are summarised in our own words and link to their original publishers.</p>
+      <p class="footer__note">Curated stories are summarised in our own words and link to their original publishers ↗</p>
+      <p class="footer__note">Sourced from {SOURCES_SCANNED} feeds and watchlists.</p>
     </footer>
 
     {sections.length > 0 && (

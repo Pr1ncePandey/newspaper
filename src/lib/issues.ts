@@ -24,6 +24,19 @@ export function coverage(entry: Issue, older?: Issue): string | undefined {
   return `${day(start)} – ${day(end)} ${formatDate(end, { month: 'short' })}`;
 }
 
+/** The first publishing day (named in SITE.schedule) after an issue's date: "Tuesday 15 Dec". */
+export function nextIssueDay(after: Date): string {
+  for (let i = 1; i <= 7; i++) {
+    const d = new Date(after.valueOf() + i * 24 * 3600 * 1000);
+    const weekday = formatDate(d, { weekday: 'long' });
+    if (SITE.schedule.includes(weekday)) return `${weekday} ${formatDate(d, { day: 'numeric', month: 'short' })}`;
+  }
+  return SITE.schedule;
+}
+
+/** 1 → "001" */
+export const issueNo = (n: number) => String(n).padStart(3, '0');
+
 /** Newest issue first; returns [entry, the issue before it]. */
 export async function withPrevious(slug?: string): Promise<[Issue | undefined, Issue | undefined]> {
   const all = await getIssues();
@@ -51,6 +64,5 @@ export function articleLd(entry: Issue, site: URL) {
     image: [new URL(`/og/${entry.id}.png`, site).href],
     author: org,
     publisher: { ...org, logo: { '@type': 'ImageObject', url: new URL('/icon-512.png', site).href } },
-    isAccessibleForFree: true,
   };
 }

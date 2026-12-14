@@ -19,7 +19,7 @@ const dash = (t: string) => (t && t !== '—' ? t : '—');
   title="Funding tracker"
   description={`Every Indian startup funding round covered in ${SITE.name}: amounts, rounds, investors and sectors, searchable.`}
 >
-  <h1 class="page-title">Who raised</h1>
+  <h1 class="page-title">Funding tracker</h1>
   <p class="page-lede">Every Indian startup round we've covered, from every issue. Search by startup, investor or sector.</p>
 
   <dl class="fstats">
@@ -68,7 +68,7 @@ const dash = (t: string) => (t && t !== '—' ? t : '—');
     <p class="mono muted" id="fcount" aria-live="polite">{rounds.length} rounds</p>
   </form>
 
-  <div class="sec__body--table ftable">
+  <div class="ftable">
     <table>
       <thead>
         <tr><th>Startup</th><th>Amount</th><th>Round</th><th>Investors</th><th>Sector</th><th>Issue</th></tr>
@@ -83,10 +83,10 @@ const dash = (t: string) => (t && t !== '—' ? t : '—');
           >
             <td>{r.link ? <a href={r.link}>{r.name}</a> : r.name}</td>
             <td>{dash(r.amount)}{isRupees(r.amount) && r.usdMn !== null && <span class="fx">≈ {formatUsdMn(r.usdMn)}</span>}</td>
-            <td>{dash(r.round)}</td>
-            <td>{dash(r.investors)}</td>
-            <td>{dash(r.sector)}</td>
-            <td><a href={`/issues/${r.slug}/#funding-roundup`}>No. {r.issue}<span class="muted"> · {short(r.date)}</span></a></td>
+            <td data-label="Round">{dash(r.round)}</td>
+            <td data-label="Investors">{dash(r.investors)}</td>
+            <td data-label="Sector">{dash(r.sector)}</td>
+            <td data-label="Issue"><a href={`/issues/${r.slug}/#funding-roundup`}>No. {r.issue}<span class="muted"> · {short(r.date)}</span></a></td>
           </tr>
         ))}
       </tbody>

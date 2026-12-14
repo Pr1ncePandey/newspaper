@@ -27,6 +27,11 @@ export function stageOf(round: string): string {
 
 export const STAGE_ORDER = ['Pre-seed', 'Seed', 'Series A', 'Series B', 'Series C', 'Series D', 'Series E', 'Series F', 'Series G', 'Series H', 'Pre-IPO', 'Bridge', 'Debt', 'Other / undisclosed'];
 
+/** Largest first, comparing in US$; undisclosed amounts last, ties in table order. */
+export function bySize<T extends FundingRow>(rows: T[]): T[] {
+  return [...rows].sort((a, b) => (toUsdMn(b.amount) ?? -1) - (toUsdMn(a.amount) ?? -1));
+}
+
 /** "Bessemer (lead), Prosus, Accel, others" → ["Bessemer", "Prosus", "Accel"] */
 export function investorsOf(cell: string): string[] {
   return cell

@@ -1,0 +1,16 @@
+---
+// A typographic book cover. Never a publisher's cover image.
+interface Props {
+  title?: string; // left out: the blank cover waiting for a first pick
+  author?: string;
+  issue: string; // "001"
+  index?: number; // alternates forest and marigold
+}
+const { title, author, issue, index = 0 } = Astro.props;
+const size = !title || title.length > 45 ? 's' : title.length > 18 ? 'm' : 'l';
+---
+<span class:list={['cover', `cover--${size}`, { 'cover--marigold': index % 2 === 1, 'cover--blank': !title }]}>
+  <span class="cover__issue">No. {issue}</span>
+  {title ? <span class="cover__title">{title}</span> : <span class="cover__slash" aria-hidden="true">/</span>}
+  <span class="cover__author">{author}</span>
+</span>

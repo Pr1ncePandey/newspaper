@@ -2,8 +2,12 @@
 import { Image } from 'astro:assets';
 import { marked } from 'marked';
 import type { Issue } from '../lib/issues';
-import { formatDate } from '../lib/issues';
+import { formatDate, issueNo } from '../lib/issues';
 import type { ParsedIssue, Section } from '../lib/parse-issue';
+import { bySize } from '../lib/funding';
+import { getShelf } from '../lib/bookshelf';
+import ChequeBook from './ChequeBook.astro';
+import Tile from './Tile.astro';
 import { SITE } from '../site.config';
 
 interface Props {
@@ -26,26 +30,29 @@ const { lead, sections, funding } = parsed;
 const d = entry.data;
 const shortDate = formatDate(d.date, { day: 'numeric', month: 'short', year: 'numeric' });
 
-// "Also in this issue": the top stories of each section, in page order.
-const perSection: Record<string, number> = { 'ai-global': 2, 'startup-pulse': 2 };
-type IndexItem = { label: string; scope?: string; title: string; dek: string; href: string };
-const index: IndexItem[] = [];
-for (const s of sections) {
-  if (s.id.startsWith('funding') && funding.length) {
-    const top = funding[0];
-    index.push({
-      label: s.meta.label,
-      scope: s.meta.scope,
-      title: `${funding.length} round${funding.length === 1 ? '' : 's'} this issue, led by ${top.name}${top.amount && ` at ${top.amount}`}`,
-      dek: funding.slice(1, 4).map((r) => `${r.name} ${r.amount}`.trim()).join(' · '),
-      href: `#${s.id}`,
-    });
-    continue;
-  }
-  for (const st of s.stories.slice(0, perSection[s.id] ?? 1)) {
-    index.push({ label: s.meta.label, scope: s.meta.scope, title: st.title, dek: st.dek, href: `#${st.id}` });
-  }
-}
+// The Week in Numbers: the issue's own figures, or the two we can work out from its funding table.
+const largest = bySize(funding)[0];
+const numbers = d.numbers ?? [
+  ...(funding.length ? [{ value: String(funding.length), label: 'Rounds tracked', note: 'Every Indian round we could confirm this issue.' }] : []),
+  ...(largest?.amount ? [{ value: largest.amount, label: 'Largest round', note: `Raised by ${largest.name}.` }] : []),
+];
+const longest = Math.max(...numbers.map((n) => n.value.length));
+
+// One Thing to Read and Bookshelf share the dark panel at the end. The shelf shows this issue's
+// pick, or the latest one before it.
+const PANEL = ['one-thing-to-read', 'bookshelf'];
+const longRead = sections.find((s) => s.id === PANEL[0]);
+const { picks, firstIssue } = await getShelf();
+const pick = picks.find((p) => p.issue <= d.issue);
+const hasPanel = sections.some((s) => PANEL.includes(s.id));
+
+const host = (url: string) => new URL(url).hostname.replace(/^www\./, '');
+// With two columns, a picture-led first story and an odd one out both take a full row.
+const isWide = (s: Section, i: number) => {
+  const leads = s.stories.length > 1 && s.stories[0].figureHtml !== '';
+  const odd = (s.stories.length - (leads ? 1 : 0)) % 2 === 1;
+  return (i === 0 && leads) || (i === s.stories.length - 1 && odd);
+};
 
 const countLabel = (s: Section) => {
   if (!s.count) return '';
@@ -54,82 +61,151 @@ const countLabel = (s: Section) => {
   return `${s.count} item${s.count === 1 ? '' : 's'}`;
 };
 ---
-<div data-pagefind-body={searchable ? '' : undefined} data-pagefind-meta={searchable ? `title:No. ${d.issue}: ${d.title}` : undefined}>
+<div class="issue" data-pagefind-body={searchable ? '' : undefined} data-pagefind-meta={searchable ? `title:No. ${d.issue}: ${d.title}` : undefined}>
 {tldr.length > 0 && (
-  <section class="tldr" aria-labelledby="tldr-title" data-pagefind-ignore>
-    <h2 id="tldr-title" class="tldr__title">The 60-second issue</h2>
-    <ul>{tldr.map((t) => <li set:html={t} />)}</ul>
+  <section class="band tldr" aria-labelledby="tldr-title" data-pagefind-ignore>
+    <div class="tldr__inner">
+      <h2 id="tldr-title" class="tldr__title">The 60&#8209;second issue</h2>
+      <ol>{tldr.map((t) => <li><span set:html={t} /></li>)}</ol>
+    </div>
   </section>
 )}
 
-<section id="front" class="front" data-section>
+<section id="front" class="band" data-section>
   <article class="lead">
-    <span class="chip">The lead</span>
+    <figure class="lead__figure">
+      <div class="lead__visual">
+        <Tile text={lead.title} width={640} />
+        {typeof d.image === 'string' ? (
+          <img src={d.image} alt={d.imageAlt ?? ''} referrerpolicy="no-referrer" onerror="this.closest('figure').querySelector('figcaption')?.remove(); this.remove()" />
+        ) : (
+          d.image && <Image src={d.image} alt={d.imageAlt ?? ''} widths={[640, 960, 1280, 1920]} sizes="(max-width: 1216px) 100vw, 1216px" />
+        )}
+      </div>
+      {d.image && d.imageCredit && <figcaption>{d.imageCredit}</figcaption>}
+    </figure>
+    <span class="chip chip--accent">The lead</span>
     <h1 class="lead__title" id="the-lead">{lead.title}</h1>
     <div class="lead__dek" set:html={lead.dekHtml} />
     <p class="byline">
       <span>{SITE.desk}</span><span class="sep">/</span><time datetime={d.date.toISOString()}>{shortDate}</time><span class="sep">/</span><span>{lead.readMinutes} min read</span>
       {d.draft && <span class="chip chip--accent">Draft</span>}
     </p>
-    {d.image && (
-      <figure class="lead__figure">
-        {typeof d.image === 'string' ? (
-          <img src={d.image} alt={d.imageAlt ?? ''} referrerpolicy="no-referrer" />
-        ) : (
-          <Image src={d.image} alt={d.imageAlt ?? ''} widths={[640, 960, 1280]} sizes="(max-width: 900px) 100vw, 640px" />
-        )}
-        {d.imageCredit && <figcaption>{d.imageCredit}</figcaption>}
-      </figure>
+    <div class="prose lead__text" set:html={lead.introHtml} />
+    {lead.pullHtml && <div class="lead__pull" set:html={lead.pullHtml} />}
+    {lead.moreHtml && (
+      <details class="lead__more" open={searchable}>
+        <summary><span class="lead__open">Read more</span><span class="lead__close">Show less</span></summary>
+        <div class="prose lead__text" set:html={lead.moreHtml} />
+      </details>
     )}
-    <div class="prose" set:html={lead.introHtml + lead.moreHtml} />
     <div class="sharebar" data-pagefind-ignore>
       <span class="mono">Share this issue</span>
       {shareLinks.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label}</a>)}
       <button type="button" class="share-copy" data-url={permalink}>Copy link</button>
     </div>
   </article>
-
-  <aside class="index" aria-label="Also in this issue" data-pagefind-ignore>
-    <h2 class="index__title">Also in this issue</h2>
-    <ol>
-      {index.map((it) => (
-        <li>
-          <a href={it.href}>
-            <span class="index__meta"><span class="chip">{it.label}</span>{it.scope && <span class="mono">{it.scope}</span>}</span>
-            <span class="index__headline">{it.title}</span>
-            {it.dek && <span class="index__dek">{it.dek}</span>}
-          </a>
-        </li>
-      ))}
-    </ol>
-  </aside>
 </section>
 
+{numbers.length > 0 && (
+  <section class="band numbers" aria-labelledby="numbers-title" data-pagefind-ignore>
+    <div class="numbers__inner" style={`--cols: ${numbers.length}; --chars: ${longest}`}>
+      <h2 id="numbers-title" class="numbers__title">The Week in Numbers</h2>
+      <ul>
+        {numbers.map((n) => (
+          <li>
+            <span class="numbers__value">{n.value}</span>
+            <span class="numbers__label">{n.label}</span>
+            <span class="numbers__note">{n.note}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
 
-{sections.map((s) => (
-  <section id={s.id} data-section class:list={['sec', `sec--${s.id}`, { 'sec--dark': s.meta.dark }]}>
+{sections.filter((s) => !PANEL.includes(s.id)).map((s) => (
+  <section id={s.id} data-section class:list={['band', 'sec', `sec--${s.id}`, { 'sec--dark': s.meta.dark }]}>
     <header class="sec__head">
       <h2 class="sec__label" id={`${s.id}-heading`}>{s.meta.label}</h2>
-      {s.meta.intro && <p class="sec__intro">{s.meta.intro}</p>}
       {countLabel(s) && <span class="chip" data-pagefind-ignore>{countLabel(s)}</span>}
+      {s.meta.intro && <p class="sec__intro">{s.meta.intro}</p>}
     </header>
 
-    {s.preambleHtml && <div class:list={['prose', 'sec__body', { 'sec__body--table': s.id.startsWith('funding') }]} set:html={s.preambleHtml} />}
-
-    {s.stories.length > 0 && (
-      <div class:list={['stories', { 'stories--single': s.stories.length === 1 }]}>
-        {s.stories.map((st) => (
-          <article class="story">
-            <h3 class="story__title" id={st.id}>{st.link ? <a href={st.link}>{st.title}</a> : st.title}</h3>
-            <div class="prose" set:html={st.html} />
-            <button type="button" class="story__share" data-pagefind-ignore data-url={`${permalink}#${st.id}`} data-title={st.title}>Share</button>
-          </article>
-        ))}
-      </div>
+    {s.id.startsWith('funding') && funding.length ? (
+      <ChequeBook parsed={parsed} />
+    ) : (
+      <>
+        {s.preambleHtml && <div class="prose sec__body" set:html={s.preambleHtml} />}
+        {s.stories.length > 0 && (
+          <div class="stories">
+            {s.stories.map((st, i) => s.meta.dark ? (
+              <article class="story">
+                <h3 class="story__title" id={st.id}>{st.link ? <a href={st.link}>{st.title}</a> : st.title}</h3>
+                <div class="prose" set:html={st.html} />
+                <button type="button" class="story__share" data-pagefind-ignore data-url={`${permalink}#${st.id}`} data-title={st.title}>Share</button>
+              </article>
+            ) : (
+              <article class:list={['card', { 'card--wide': isWide(s, i) }]}>
+                <div class="card__visual">
+                  <Tile text={st.title} index={i} width={isWide(s, i) ? 400 : 500} />
+                  <Fragment set:html={st.figureHtml} />
+                </div>
+                <div class="card__body">
+                  {(s.meta.tag || s.meta.scope) && (
+                    <p class="card__meta" data-pagefind-ignore>
+                      {s.meta.tag && <span class="chip">{s.meta.tag}</span>}
+                      {s.meta.scope && <span class="mono muted">{s.meta.scope}</span>}
+                    </p>
+                  )}
+                  <h3 class="card__title" id={st.id}>{st.link ? <a href={st.link}>{st.title}</a> : st.title}</h3>
+                  <div class="prose card__text" set:html={st.textHtml} />
+                  {st.source?.moreHtml && <p class="card__also">Also: <Fragment set:html={st.source.moreHtml} /></p>}
+                  <div class="card__foot">
+                    {st.link ? (
+                      <a class="card__read" href={st.link}>Read at <Fragment set:html={st.source?.publisherHtml ?? host(st.link)} /> ↗</a>
+                    ) : (
+                      st.source && <span class="card__read">Source: <Fragment set:html={st.source.publisherHtml} /></span>
+                    )}
+                    <button type="button" class="story__share" data-pagefind-ignore data-url={`${permalink}#${st.id}`} data-title={st.title}>Share</button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+        {s.afterHtml && <div class="prose sec__after" set:html={s.afterHtml} />}
+      </>
     )}
-    {s.afterHtml && <div class="prose sec__after" set:html={s.afterHtml} />}
   </section>
 ))}
+
+{hasPanel && (
+  <section class="band reading">
+    <div class:list={['reading__inner', { 'reading__inner--single': !longRead }]}>
+      {longRead && (
+        <div id={longRead.id} data-section class="reading__half">
+          <h2 class="reading__label">{longRead.meta.label}</h2>
+          <div class="prose reading__text" set:html={longRead.preambleHtml.replace('</strong>, ', '</strong> ')} />
+        </div>
+      )}
+      <div id="bookshelf" data-section class="reading__half">
+        <h2 class="reading__label">Bookshelf</h2>
+        {pick ? (
+          <div class="reading__text">
+            <p class="reading__book"><strong>{pick.title}</strong>{pick.author && ` by ${pick.author}`}</p>
+            {pick.issue === d.issue
+              ? <div class="prose" set:html={pick.noteHtml} />
+              : <p>Our pick from <a href={`/issues/${pick.slug}/`}>Issue No. {issueNo(pick.issue)}</a>.</p>}
+          </div>
+        ) : (
+          <p class="reading__book">The first pick lands with Issue No. {issueNo(firstIssue)}.</p>
+        )}
+        <a class="more-link" href="/bookshelf/">Browse the Bookshelf →</a>
+      </div>
+    </div>
+  </section>
+)}
 </div>
 
 <script>
