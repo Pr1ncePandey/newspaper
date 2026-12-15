@@ -1,3 +1,5 @@
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { parseIssue, type ParsedIssue } from './parse-issue';
 import { SITE } from '../site.config';
@@ -10,8 +12,25 @@ export async function getIssues(): Promise<Issue[]> {
   return all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
+// Story pictures kept in src/content/issues/images/, resized for the web: file name → URL.
+const files = import.meta.glob<{ default: ImageMetadata }>('../content/issues/images/*.{webp,png,jpg,jpeg}', { eager: true });
+const localPictures = new Map(
+  await Promise.all(
+    Object.entries(files).map(async ([path, { default: src }]) => {
+      const { src: url } = await getImage({ src, width: Math.min(1280, src.width), format: 'webp' });
+      return [path.split('/').at(-1)!, url] as const;
+    }),
+  ),
+);
+
 export function parse(entry: Issue): ParsedIssue {
-  return parseIssue(entry.body ?? '');
+  // ![Alt](./images/file.webp "Credit") → its built URL.
+  const body = (entry.body ?? '').replace(/^(!\[[^\]]*\]\()\.\/images\/([^\s)]+)(.*)$/gm, (_, start, file, rest) => {
+    const url = localPictures.get(file);
+    if (!url) throw new Error(`${entry.id}: images/${file} is missing or not a webp, png or jpg`);
+    return start + url + rest;
+  });
+  return parseIssue(body);
 }
 
 /** "Fri 11 – Mon 14 Dec": from the previous issue's date to the day before this one. */
@@ -22,16 +41,6 @@ export function coverage(entry: Issue, older?: Issue): string | undefined {
   const end = new Date(entry.data.date.valueOf() - 24 * 3600 * 1000);
   const day = (d: Date) => formatDate(d, { weekday: 'short', day: 'numeric' });
   return `${day(start)} – ${day(end)} ${formatDate(end, { month: 'short' })}`;
-}
-
-/** The first publishing day (named in SITE.schedule) after an issue's date: "Tuesday 15 Dec". */
-export function nextIssueDay(after: Date): string {
-  for (let i = 1; i <= 7; i++) {
-    const d = new Date(after.valueOf() + i * 24 * 3600 * 1000);
-    const weekday = formatDate(d, { weekday: 'long' });
-    if (SITE.schedule.includes(weekday)) return `${weekday} ${formatDate(d, { day: 'numeric', month: 'short' })}`;
-  }
-  return SITE.schedule;
 }
 
 /** 1 → "001" */

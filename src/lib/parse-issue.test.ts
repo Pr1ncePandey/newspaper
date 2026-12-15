@@ -1,7 +1,7 @@
 // Run with: npm test
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseFeatured, parseIssue } from './parse-issue.ts';
+import { parseFeatured, parseIssue, pictureFit } from './parse-issue.ts';
 
 const issue = parseIssue(`# Lead
 
@@ -95,4 +95,30 @@ test('the Featured list in books.md, ignoring its comment and the queue', () => 
 
 test('an unknown amount or round is empty', () => {
   assert.deepEqual(issue.funding[1], { name: 'Baz', link: undefined, amount: '', round: '', investors: '', sector: '' });
+});
+
+test('photographs fill the frame; cards with words and illustrations show whole', () => {
+  const fit = (src: string, title?: string) => pictureFit(src, title).contain;
+  assert.equal(fit('https://cdn.openai.com/a.jpg', 'Image: OpenAI'), false);
+  assert.equal(fit('https://opengraph.githubassets.com/1/a/b', 'Image: GitHub'), true);
+  assert.equal(fit('https://cdn-thumbnails.huggingface.co/a.png', 'Image: Hugging Face'), true);
+  assert.equal(fit('https://notgithub.com/a.png'), false);
+  assert.equal(fit('/illustrations/a.svg', 'Illustration: Tech Calorie'), true);
+});
+
+test('a fit suffix overrides the default and stays out of the credit', () => {
+  assert.deepEqual(pictureFit('https://a.com/b.png', 'Image: Acme | contain'), { credit: 'Image: Acme', contain: true });
+  assert.deepEqual(pictureFit('https://github.com/b.png', 'Photo: A | cover'), { credit: 'Photo: A', contain: false });
+  const { figureHtml, textHtml } = parseIssue(`# L
+
+## AI: Global
+
+### [A](https://a.com)
+![Alt](https://a.com/b.png "Image: Acme | contain")
+
+Text. *Source: Acme*
+`).sections[0].stories[0];
+  assert.match(figureHtml, /class="story__figure story__figure--contain"/);
+  assert.match(figureHtml, /<figcaption>Image: Acme<\/figcaption>/);
+  assert.equal(textHtml, '<p>Text.</p>');
 });

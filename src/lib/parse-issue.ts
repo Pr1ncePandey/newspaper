@@ -84,6 +84,18 @@ export function slugify(text: string): string {
     .slice(0, 60);
 }
 
+/**
+ * Splits a picture's credit from how it sits in its 16:9 frame. Pictures with words in them (GitHub and
+ * Hugging Face cards) and our own illustrations show whole; photographs fill the frame. A suffix in the
+ * Markdown title decides otherwise: "Image: Acme | contain" or "| cover".
+ */
+export function pictureFit(src: string, title = ''): { credit: string; contain: boolean } {
+  const [, credit, fit] = title.match(/^(.*?)\s*(?:\|\s*(contain|cover)\s*)?$/s)!;
+  const host = URL.canParse(src) ? new URL(src).hostname : '';
+  const whole = /(^|\.)(github\.com|githubassets\.com|huggingface\.co)$/.test(host) || credit.startsWith('Illustration:');
+  return { credit, contain: fit ? fit === 'contain' : whole };
+}
+
 const escapeAttr = (t: string) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 function render(markdown: string): string {
@@ -92,11 +104,13 @@ function render(markdown: string): string {
   // Pictures are hotlinked from the official source; a broken one removes itself.
   html = html.replace(
     /<p>\s*<img src="([^"]+)" alt="([^"]*)"(?: title="([^"]*)")?\s*\/?>\s*<\/p>/g,
-    (_, src, alt, credit) =>
-      `<figure class="story__figure"><img src="${src}" alt="${alt}" loading="lazy" decoding="async" ` +
+    (_, src, alt, title) => {
+      const { credit, contain } = pictureFit(src, title);
+      return `<figure class="story__figure${contain ? ' story__figure--contain' : ''}"><img src="${src}" alt="${alt}" loading="lazy" decoding="async" ` +
       `referrerpolicy="no-referrer" onerror="this.parentElement.remove()" />` +
       (credit ? `<figcaption>${escapeAttr(credit)}</figcaption>` : '') +
-      `</figure>`,
+      `</figure>`;
+    },
   );
   // "*Source: Publisher*" at the end of a paragraph (or on its own line) becomes a separate,
   // labelled sources line.
@@ -220,7 +234,7 @@ export function parseFeatured(markdown: string): { issue: number; title: string;
 
 /** Split a story's HTML into picture, text and sources for its card. */
 function storyParts(html: string): Pick<Story, 'figureHtml' | 'textHtml' | 'source'> {
-  const figureHtml = html.match(/<figure class="story__figure">[\s\S]*?<\/figure>/)?.[0] ?? '';
+  const figureHtml = html.match(/<figure class="story__figure[^"]*">[\s\S]*?<\/figure>/)?.[0] ?? '';
   const line = html.match(/<p class="sources"><span class="sources__label">(Sources?)<\/span> ([\s\S]*?)<\/p>\s*$/);
   const textHtml = html.replace(figureHtml, '').replace(line?.[0] ?? '', '').trim();
   if (!line) return { figureHtml, textHtml };

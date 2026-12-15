@@ -5,7 +5,6 @@ import '@fontsource-variable/source-serif-4/standard-italic.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import '../styles/global.css';
-import Ticker from '../components/Ticker.astro';
 import Wordmark from '../components/Wordmark.astro';
 import { SITE, SOURCES_SCANNED } from '../site.config';
 import type { Section } from '../lib/parse-issue';
@@ -45,7 +44,7 @@ const fullTitle = title ? `${title} · ${SITE.name}` : `${SITE.name}: ${SITE.tag
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname;
 const links = [
-  { href: '/', label: "Today's issue" },
+  { href: '/', label: 'Today', more: "'s issue" },
   { href: '/archive/', label: 'Archive' },
   { href: '/funding/', label: 'Funding' },
   { href: '/bookshelf/', label: 'Bookshelf' },
@@ -90,7 +89,7 @@ const links = [
     {masthead === 'full' ? (
       <header class="mast mast--full wrap">
         <nav class="toplinks" aria-label="Site">
-          {links.map((l) => <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>)}
+          {links.map((l) => <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}{l.more && <span class="toplinks__more">{l.more}</span>}</a>)}
         </nav>
         <Wordmark size="full" />
         <div class="dateline">
@@ -107,11 +106,10 @@ const links = [
       <header class="mast mast--compact wrap">
         <Wordmark size="compact" />
         <nav class="toplinks" aria-label="Site">
-          {links.map((l) => <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a>)}
+          {links.map((l) => <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}{l.more && <span class="toplinks__more">{l.more}</span>}</a>)}
         </nav>
       </header>
     )}
-    <Ticker />
 
     {sections.length > 0 && (
       <nav class="secnav" aria-label="Sections">
@@ -133,7 +131,7 @@ const links = [
         {issue && <span class="mono">Issue {issueNo(issue.issue)}</span>}
       </span>
       <nav aria-label="Footer">
-        {links.map((l) => <a href={l.href}>{l.label}</a>)}
+        {links.map((l) => <a href={l.href}>{l.label}{l.more}</a>)}
       </nav>
       <p class="footer__note">Curated stories are summarised in our own words and link to their original publishers ↗</p>
       <p class="footer__note">Sourced from {SOURCES_SCANNED} feeds and watchlists.</p>
@@ -153,7 +151,7 @@ const links = [
               const a = links.get(e.target.id);
               if (a) {
                 a.setAttribute('aria-current', 'true');
-                a.parentElement!.scrollTo({ left: a.offsetLeft - 48, behavior: 'smooth' });
+                a.parentElement!.scrollTo({ left: a.offsetLeft - 24, behavior: 'smooth' });
               }
             }
           },

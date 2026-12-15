@@ -10,7 +10,7 @@
   --accent-soft: #f3d27c;
   --dark-text: #efe9da;
   --dark-muted: #b9c2b3;
-  --panel: #14361f; /* dark green panels and tiles */
+  --panel: #14361f; /* dark green panels */
   --card: #fbf8f1; /* inputs, archive thumbnails */
   --on-accent: #14361f; /* text on mustard */
   --brick: #9c3d26; /* debt and policy stamps, corrections */
@@ -151,25 +151,10 @@ th {
 .sheet > *, .issue > *, .band > * { grid-column: 2; min-width: 0; }
 .sheet > .band, .issue > .band { grid-column: 1 / -1; }
 
-/* ── ticker ───────────────────────────────────────────── */
-.ticker { background: var(--panel); color: var(--accent); overflow: hidden; font: 500 0.8rem/1 var(--mono); letter-spacing: 0.04em; }
-.ticker__track { display: flex; width: max-content; animation: ticker 110s linear infinite; }
-.ticker:hover .ticker__track { animation-play-state: paused; }
-.ticker ul { display: flex; list-style: none; margin: 0; padding: 0; }
-.ticker li { padding: 0.8rem 0; white-space: nowrap; }
-.ticker li::after { content: '/'; margin-inline: 1.5rem; opacity: 0.6; }
-@keyframes ticker { to { transform: translateX(-50%); } }
-@media (prefers-reduced-motion: reduce) {
-  .ticker__track { width: auto; animation: none; }
-  .ticker ul { flex-wrap: wrap; padding: 0.4rem var(--gutter); }
-  .ticker li { padding: 0.35rem 0; }
-  .ticker li:last-child::after { content: none; }
-  .ticker ul[aria-hidden] { display: none; }
-}
-
 /* ── 60-second issue ──────────────────────────────────── */
-.tldr { background: var(--accent); color: var(--on-accent); padding-block: 2.2rem; }
-.tldr__inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); gap: 1.2rem 3rem; }
+.tldr { --gap: clamp(1.5rem, 4vw, 2.5rem); margin-block: var(--gap); }
+.tldr + .band > .lead { padding-top: 0; }
+.tldr__inner { background: var(--accent); color: var(--on-accent); padding: 2.2rem clamp(1.1rem, 3vw, 2.2rem); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr); gap: 1.2rem 3rem; }
 .tldr__title { margin: 0; font: 900 clamp(1.7rem, 3vw, 2.4rem)/1 var(--display); letter-spacing: -0.025em; text-wrap: balance; }
 .tldr ol { margin: 0; padding: 0; list-style: none; counter-reset: tldr; }
 .tldr li {
@@ -183,9 +168,7 @@ th {
 /* ── the Lead ─────────────────────────────────────────── */
 .lead { padding-block: 2.5rem 3.5rem; }
 .lead__figure { margin: 0 0 1.6rem; }
-.lead__visual { display: grid; height: clamp(11rem, 27vw, 23rem); overflow: hidden; }
-.lead__visual > * { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; }
-.lead__visual img { object-fit: cover; background: var(--paper-2); z-index: 1; }
+.lead__figure img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--paper-2); }
 .lead__figure figcaption { font: 0.7rem var(--mono); color: var(--muted); margin-top: 0.4rem; }
 .lead__title {
   font: 800 clamp(2.2rem, 6vw, 4.9rem)/0.98 var(--display);
@@ -212,14 +195,6 @@ th {
 .lead__more summary::-webkit-details-marker { display: none; }
 .lead__more summary:hover { background: var(--ink); color: var(--paper); }
 .lead__more[open] .lead__open, .lead__more:not([open]) .lead__close { display: none; }
-
-/* ── typographic tiles (no picture) ───────────────────── */
-.tile { display: block; width: 100%; height: 100%; background: var(--panel); }
-.tile__slashes { fill: var(--accent); opacity: 0.16; }
-.tile__letter { font: 900 270px/1 var(--display); font-variation-settings: 'wdth' 125; fill: var(--accent); }
-.tile--marigold { background: var(--accent); }
-.tile--marigold .tile__slashes { fill: var(--on-accent); opacity: 0.12; }
-.tile--marigold .tile__letter { fill: var(--on-accent); }
 
 /* ── The Week in Numbers ──────────────────────────────── */
 .numbers { background: var(--panel); color: var(--dark-text); padding-block: 2.4rem 2.8rem; }
@@ -257,11 +232,8 @@ th {
 /* story cards */
 .stories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; }
 .card { display: flex; flex-direction: column; background: var(--card); border-top: 2px solid var(--ink); }
-.card__visual { display: grid; overflow: hidden; }
-.card__visual > * { grid-area: 1 / 1; min-width: 0; }
-.card__visual .tile { height: auto; aspect-ratio: 5 / 2; }
 .card .story__figure { margin: 0; background: var(--card); }
-.card .story__figure img { aspect-ratio: 5 / 2; border: 0; }
+.card .story__figure img { border: 0; }
 .card .story__figure figcaption { padding: 0.4rem 1.3rem 0; margin: 0; }
 .card__body { flex: 1; display: flex; flex-direction: column; padding: 1.2rem 1.3rem 1rem; }
 .card__meta { display: flex; align-items: center; gap: 0.6rem; margin: 0 0 0.8rem; }
@@ -271,11 +243,8 @@ th {
 .card__also { font-size: 0.85rem; color: var(--muted); margin: 0 0 0.6rem; }
 .card__foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: auto; border-top: 1px solid var(--rule-soft); padding-top: 0.7rem; }
 .card__read { display: inline-flex; align-items: center; min-height: 2.75rem; font: 700 0.95rem/1.25 var(--display); color: var(--ink); }
-.card--wide { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.card--wide .card__visual { grid-template-rows: minmax(0, 1fr); }
-.card--wide .card__visual .tile { aspect-ratio: auto; height: 100%; min-height: 13rem; }
-.card--wide .story__figure { display: flex; flex-direction: column; }
-.card--wide .story__figure img { aspect-ratio: 16 / 9; flex: 1; min-height: 0; }
+.card--wide { grid-column: 1 / -1; }
+.card--wide:has(.story__figure) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .card--wide .story__figure figcaption { padding-bottom: 0.4rem; }
 .card--wide .card__body { padding: 1.6rem 1.8rem 1.2rem; }
 .card--wide .card__title { font-size: clamp(1.5rem, 3vw, 2.2rem); }
@@ -423,9 +392,10 @@ th {
 .footer nav a { color: var(--ink); display: inline-flex; align-items: center; min-height: 2.75rem; }
 .footer__note { flex-basis: 100%; margin: 0; font-size: 0.8rem; color: var(--muted); }
 
-/* ── story pictures (official sources only, hotlinked) ── */
+/* ── story pictures: always 16:9 ──────────────────────── */
 .story__figure { margin: 0 0 0.9rem; }
 .story__figure img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--paper-2); border: 1px solid var(--rule-soft); }
+:is(.story__figure--contain, .lead__figure--contain) img { object-fit: contain; } /* words and illustrations are never cropped */
 .story__figure figcaption { font: 0.66rem var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-top: 0.35rem; }
 .sec--dark .story__figure figcaption { color: var(--dark-muted); }
 
@@ -516,13 +486,14 @@ th {
 
 /* ── responsive ───────────────────────────────────────── */
 @media (max-width: 900px) {
-  .tldr__inner, .stories, .card--wide, .podium, .reading__inner { grid-template-columns: minmax(0, 1fr); }
+  .tldr__inner, .stories, .card--wide:has(.story__figure), .podium, .reading__inner { grid-template-columns: minmax(0, 1fr); }
   .lead__text, .sec__body > ul, .ledger { columns: 1; }
   .numbers ul { --shown: min(var(--cols), 2); --pad: 1rem; grid-template-rows: none; grid-auto-rows: auto; }
   .numbers li { padding-block: 1.2rem; border-top: 1px solid rgba(239, 233, 218, 0.28); }
   .numbers li:nth-child(odd) { border-left: 0; padding-left: 0; }
   .numbers li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .card--wide .card__visual .tile { aspect-ratio: 5 / 2; height: auto; min-height: 0; }
+  /* The section links scroll sideways: both edges fade, so a cut label reads as "more this way". */
+  .secnav__inner { padding-right: 3rem; mask-image: linear-gradient(to right, transparent, #000 1rem, #000 calc(100% - 3rem), transparent); }
   .card--wide .card__body { padding: 1.2rem 1.3rem 1rem; }
   .podium { gap: 1rem; }
   .reading__half + .reading__half { border-left: 0; padding-left: 0; border-top: 1px solid rgba(239, 233, 218, 0.28); margin-top: 2rem; padding-top: 2rem; }
@@ -540,6 +511,9 @@ th {
 }
 @media (max-width: 640px) {
   body { font-size: 1rem; }
+  /* all six links on one row at 360px */
+  .toplinks { flex-basis: 100%; justify-content: space-between; gap: 0 0.9rem; font-size: 0.62rem; letter-spacing: 0.02em; }
+  .toplinks__more { display: none; }
   .sec { padding-block: 2.2rem; }
   .cheque__stats.fstats { grid-template-columns: 1fr 1.6fr; }
   .cheque__stats div:nth-child(2) { border-right: 0; padding-right: 0; }

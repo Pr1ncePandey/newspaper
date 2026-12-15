@@ -3,11 +3,10 @@ import { Image } from 'astro:assets';
 import { marked } from 'marked';
 import type { Issue } from '../lib/issues';
 import { formatDate, issueNo } from '../lib/issues';
-import type { ParsedIssue, Section } from '../lib/parse-issue';
+import { pictureFit, type ParsedIssue, type Section } from '../lib/parse-issue';
 import { bySize } from '../lib/funding';
 import { getShelf } from '../lib/bookshelf';
 import ChequeBook from './ChequeBook.astro';
-import Tile from './Tile.astro';
 import { SITE } from '../site.config';
 
 interface Props {
@@ -28,6 +27,7 @@ const shareLinks = [
 const tldr = (entry.data.tldr ?? []).map((t) => marked.parseInline(t, { async: false }) as string);
 const { lead, sections, funding } = parsed;
 const d = entry.data;
+const leadPicture = pictureFit(typeof d.image === 'string' ? d.image : '', d.imageCredit);
 const shortDate = formatDate(d.date, { day: 'numeric', month: 'short', year: 'numeric' });
 
 // The Week in Numbers: the issue's own figures, or the two we can work out from its funding table.
@@ -73,17 +73,16 @@ const countLabel = (s: Section) => {
 
 <section id="front" class="band" data-section>
   <article class="lead">
-    <figure class="lead__figure">
-      <div class="lead__visual">
-        <Tile text={lead.title} width={640} />
+    {d.image && (
+      <figure class:list={['lead__figure', { 'lead__figure--contain': leadPicture.contain }]}>
         {typeof d.image === 'string' ? (
-          <img src={d.image} alt={d.imageAlt ?? ''} referrerpolicy="no-referrer" onerror="this.closest('figure').querySelector('figcaption')?.remove(); this.remove()" />
+          <img src={d.image} alt={d.imageAlt ?? ''} referrerpolicy="no-referrer" onerror="this.parentElement.remove()" />
         ) : (
-          d.image && <Image src={d.image} alt={d.imageAlt ?? ''} widths={[640, 960, 1280, 1920]} sizes="(max-width: 1216px) 100vw, 1216px" />
+          <Image src={d.image} alt={d.imageAlt ?? ''} widths={[640, 960, 1280, 1920]} sizes="(max-width: 1216px) 100vw, 1216px" />
         )}
-      </div>
-      {d.image && d.imageCredit && <figcaption>{d.imageCredit}</figcaption>}
-    </figure>
+        {leadPicture.credit && <figcaption>{leadPicture.credit}</figcaption>}
+      </figure>
+    )}
     <span class="chip chip--accent">The lead</span>
     <h1 class="lead__title" id="the-lead">{lead.title}</h1>
     <div class="lead__dek" set:html={lead.dekHtml} />
@@ -147,10 +146,7 @@ const countLabel = (s: Section) => {
               </article>
             ) : (
               <article class:list={['card', { 'card--wide': isWide(s, i) }]}>
-                <div class="card__visual">
-                  <Tile text={st.title} index={i} width={isWide(s, i) ? 400 : 500} />
-                  <Fragment set:html={st.figureHtml} />
-                </div>
+                <Fragment set:html={st.figureHtml} />
                 <div class="card__body">
                   {(s.meta.tag || s.meta.scope) && (
                     <p class="card__meta" data-pagefind-ignore>

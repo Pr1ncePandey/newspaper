@@ -2,7 +2,7 @@
 
 A twice-weekly online newspaper about **Indian startups and AI**, open to everyone: no subscription, no accounts, no database. Readers are the wider Indian tech community (engineers, builders, founders, investors, students and the curious), with Bookshelf aimed at book lovers too. Static Astro site, one Markdown file per issue, hosted on Cloudflare Pages.
 
-**Before changing design or UI, read the "Design system" section of `README.md`.**
+**Before any design or UI change, read `DESIGN.md` in full and follow it. After an approved design change, update it in the same commit.**
 
 ## Layout
 - `src/content/issues/YYYY-MM-DD.md`: one file per issue. Frontmatter schema lives in `src/content.config.ts`.
@@ -14,11 +14,12 @@ A twice-weekly online newspaper about **Indian startups and AI**, open to everyo
 - `inbox/x.md`: X post links the editor collects while browsing ("Spotted on X" and "News tips").
 - `scripts/fetch_x.py`: reads `inbox/x.md` and pulls each post's text through X's public oEmbed endpoint into `drafts/x-<date>.md`. No login or API key needed. Never scrape x.com pages.
 - `inbox/books.md`: the editor's queue of book recommendations.
+- `inbox/art-briefs.md`: the illustrations each issue still needs, written by `/new-issue` for the editor to make in Muse.
 - `.claude/skills/new-issue/`: the `/new-issue` workflow.
-- Front end: `src/lib/parse-issue.ts` splits an issue into the Lead, `##` sections and `###` stories. `src/components/IssueView.astro` lays them out (60-second panel, Lead, The Week in Numbers, story cards, dark reading panel), `src/components/ChequeBook.astro` draws the funding section, and `src/layouts/Base.astro` holds the masthead, ticker, sticky section nav and footer. Section labels and intros come from `SECTIONS` in `src/site.config.ts`, keyed by the exact `##` heading text, so keep the headings exactly as written below. Styles: `src/styles/global.css`.
+- Front end: `src/lib/parse-issue.ts` splits an issue into the Lead, `##` sections and `###` stories. `src/components/IssueView.astro` lays them out (60-second panel, Lead, The Week in Numbers, story cards, dark reading panel), `src/components/ChequeBook.astro` draws the funding section, and `src/layouts/Base.astro` holds the masthead, sticky section nav and footer. Section labels and intros come from `SECTIONS` in `src/site.config.ts`, keyed by the exact `##` heading text, so keep the headings exactly as written below. Styles: `src/styles/global.css`.
 - `src/pages/funding.astro` + `src/lib/funding.ts`: the funding tracker at `/funding/`, built from every published issue's Funding Roundup table (search, round filter, most active investors). It reads the table's five columns, so keep them in order. ₹ is converted at `INR_PER_USD` in `src/site.config.ts` for totals and sorting only.
 - `src/pages/bookshelf.astro` + `src/lib/bookshelf.ts`: the Bookshelf at `/bookshelf/`, built from every published issue's `## Bookshelf` section plus the "Featured" list in `inbox/books.md`.
-- Pictures (optional, see "Pictures" below). Lead: `image:` plus `imageAlt` and `imageCredit` in the frontmatter, either `./images/<file>` (file in `src/content/issues/images/`) or an https URL. Story: a line right under the `###` headline, `![Alt text](https://url "Image: Credit")`; it renders as a credited figure and removes itself if the link breaks.
+- Pictures (see "Pictures" below). Lead: `image:` plus `imageAlt` and `imageCredit` in the frontmatter, either `./images/<file>` (file in `src/content/issues/images/`) or an https URL. Story: a line right under the `###` headline, `![Alt text](https://url "Image: Credit")` or `![Alt text](./images/<file>.webp "Illustration: Tech Calorie")`, followed by a blank line; it renders as a credited figure, and an https one removes itself if the link breaks. End the credit with `| contain` to show a picture whole or `| cover` to fill the frame; GitHub and Hugging Face cards and our illustrations already show whole.
 - Metrics: Cloudflare Web Analytics, switched on in the Pages project (no code, no cookies). The RSS feed is mentioned only on the About page.
 - Sharing and discovery: each issue gets a social preview card at `/og/<date>.png` (`src/lib/og.ts`, drawn at build time from the Lead headline), schema.org NewsArticle data, share buttons (issue and per story) and app icons (`/icon-*.png`, `public/site.webmanifest`).
 - Search: `/search/` uses Pagefind. `npm run build` runs `astro build` then indexes `dist/`, so search works on the built site and `npm run preview`, not in `npm run dev`. Only the permanent issue pages are indexed.
@@ -55,7 +56,10 @@ Issues go out **Tuesday and Friday, 08:00 IST**. Tuesday covers Fri→Mon, Frida
 ## Pictures
 - **Allowed:** images from the official source of the news (the company's, lab's or government body's own announcement, blog, press kit or feed), GitHub's and Hugging Face's own preview cards, the editor's own photos, and free-licence photos (Unsplash, Pexels, Wikimedia Commons under a licence that allows reuse). The digest's `image:` lines are already limited to official sources (`official: true` in `sources.yaml`, watchlist blogs, GitHub, Hugging Face). A firm's own post about a story ("Why we backed AtomCrest") lends that story its picture. For other stories, `scripts/og_image.py <official url>` prints the share image a company's own announcement page declares.
 - **Never:** photos from news outlets or agencies (Reuters, PTI, ANI, Getty, AP, Bloomberg and so on), even if they appear in an official post, and never images found by searching.
-- Always credit (`Image: OpenAI`, `Photo: Name / Unsplash`) and write real alt text. Use pictures where they add something: the Lead and at most one or two per section. If an owner asks, take it down.
+- **Every story gets a picture.** Look for an official one first (the company's blog or press page share image, a GitHub or Hugging Face card). Whatever has none gets a generated illustration, the Lead included.
+- **Illustrations** are made outside the build: add an entry to `inbox/art-briefs.md` (Lead first, then section order) with the file name `images/<date>-<story>.webp`, the headline, a one-line subject and the style block from `DESIGN.md` §5.2 word for word. The editor makes them in Muse and approves each one. Never draw or generate them yourself, and never fall back on letters, flat drawings or stock photos.
+- **Add a story's picture line only once its file is in `src/content/issues/images/`**: a missing file stops the build. Until then the story is text only. Never hold an issue for art.
+- Always credit (`Image: OpenAI`, `Photo: Name / Unsplash`) and write real alt text. If an owner asks, take it down.
 
 ## Editorial rules (important)
 - **Summarise in our own words.** Never copy an article's sentences, and quote at most a short phrase. Always link and credit the original publisher. X posts may be quoted, because they're short and attributed with a link.

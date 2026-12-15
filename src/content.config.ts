@@ -23,8 +23,8 @@ const issues = defineCollection({
       // runs from the previous issue's date to the day before this one.
       covers: z.string().optional(),
       // Optional picture for The Lead: a file in src/content/issues/images/ given as a relative path
-      // (image: ./images/2026-12-15.jpg), or an https URL from an official source. See CLAUDE.md.
-      image: z.union([image(), z.string().url()]).optional(),
+      // (image: ./images/2026-12-15-lead.webp) or an https URL from an official source. See CLAUDE.md.
+      image: z.union([z.string().url(), image()]).optional(),
       imageAlt: z.string().optional(),
       imageCredit: z.string().optional(), // e.g. "Photo: Jane Doe / Unsplash"
     }),

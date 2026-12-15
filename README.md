@@ -45,10 +45,10 @@ By hand: `npm run news`, read `drafts/news-<date>.md`, write the issue file, set
 
 ## Design system
 
-Read this before changing anything visual. Styles live in `src/styles/global.css`, labels in `src/site.config.ts`.
+`DESIGN.md` is the full rulebook: read it before changing anything visual. This is the short version. Styles live in `src/styles/global.css`, labels in `src/site.config.ts`.
 
 ### Concept
-A printed newspaper, on screen: cream paper, forest ink, marigold highlights, and a masthead that fills the page width. It comes out twice a week, Tuesday and Friday, and every page should feel like an issue you can finish. It is not a feed, a dashboard or a newsletter sign-up. The slash from the TECH/CALORIE wordmark is the one recurring motif: it separates ticker items and fills every picture-less tile.
+A printed newspaper, on screen: cream paper, forest ink, marigold highlights, and a masthead that fills the page width. It comes out twice a week, Tuesday and Friday, and every page should feel like an issue you can finish. It is not a feed, a dashboard or a newsletter sign-up. The slash from the TECH/CALORIE wordmark is the one recurring motif: it marks the wordmark and the blank Bookshelf cover.
 
 ### Colours
 Set as CSS variables, with a second set for dark mode, which follows the reader's system setting. Never hard-code a colour in a component.
@@ -61,10 +61,10 @@ Set as CSS variables, with a second set for dark mode, which follows the reader'
 | `--text` | `#1f2a22` | `#d5d0c2` | body copy |
 | `--muted` | `#5f6b61` | `#98a394` | captions, secondary details |
 | `--rule-soft` | `#d8cfba` | `#2e3c31` | hairlines |
-| `--accent` | `#e2a72e` | same | marigold: stamps, ticker, big numerals, hover, the 60-second panel |
+| `--accent` | `#e2a72e` | same | marigold: stamps, big numerals, hover, the 60-second panel |
 | `--accent-soft` | `#f3d27c` | `#5c4a1c` | search highlights, chip hover |
 | `--on-accent` | `#14361f` | same | text on marigold |
-| `--panel` | `#14361f` | `#1c3424` | forest bands and tiles |
+| `--panel` | `#14361f` | `#1c3424` | forest bands |
 | `--dark-text`, `--dark-muted` | `#efe9da`, `#b9c2b3` | same | text on forest bands |
 | `--card` | `#fbf8f1` | `#182219` | card surface |
 | `--brick` | `#9c3d26` | `#e58e72` | debt flags, Policy Watch stamps and corrections only |
@@ -76,18 +76,17 @@ Marigold is never used for small text on paper: the contrast is too low. On fore
 |---|---|
 | Archivo (900 masthead, labels, numerals; 800 headlines; 700 links and names) | everything that shouts or points |
 | Source Serif 4 | body copy, summaries, intros |
-| IBM Plex Mono | dateline, navigation, ticker, chips, stamps, ledger amounts, the 60-second bullets |
+| IBM Plex Mono | dateline, navigation, chips, stamps, ledger amounts, the 60-second bullets |
 
 ### Layout, top to bottom
 - **Page frame:** issue pages use `.sheet`. Each `.band` runs edge to edge and its children sit in a 76rem middle column. Other pages use a plain `.wrap`.
 - **Masthead:** navigation, full-width wordmark, dateline. Other pages use the compact version.
-- **Ticker:** forest strip under every masthead. Scrolls slowly, pauses on hover, and stands still with reduced motion.
-- **60-second issue:** full-width marigold panel with numbered mono bullets.
-- **The Lead:** full width, no side rail. Picture band, headline, dek, byline, two-column text, pull quote, then "Read more". The text starts folded on the front page and open on the issue's own page.
+- **60-second issue:** marigold panel inside the content column, with equal space above and below, and numbered mono bullets.
+- **The Lead:** full width, no side rail. Picture, headline, dek, byline, two-column text, pull quote, then "Read more". The text starts folded on the front page and open on the issue's own page.
 - **The Week in Numbers:** forest band. Every item spans the same three grid rows (value, label, note) through `subgrid`, so each row starts at the same height in every column. The numerals are sized from the longest value, so none wraps. Two columns on phones, with an odd last item spanning both.
 - **Sections:** short marigold rule, big Archivo label, count chip, intro, hairline. Backgrounds go paper, tint (AI · India), paper.
 - **Cards:** two columns, `--card` surface, 2px rule on top, equal heights in a row. A first story with a picture takes a full row, and so does an odd last one, so there is never an empty cell.
-- **Tiles:** a card or Lead without a picture gets a forest or marigold tile with the headline's first letter over slashes. If a picture fails to load it removes itself and the tile shows instead.
+- **Pictures:** every story gets an official picture or a generated illustration, in a 16:9 frame. The style, the fit rules and how art gets made are in `DESIGN.md` §5, and only there. A story without its picture yet is text only.
 - **Dark panel:** One Thing to Read on the left, Bookshelf on the right.
 - **Footer:** wordmark, navigation, credits line, sources line.
 
@@ -95,11 +94,10 @@ Marigold is never used for small text on paper: the contrast is too low. On fore
 | Part | File | Data | When empty |
 |---|---|---|---|
 | Masthead, section links, footer | `src/layouts/Base.astro`, `src/components/Wordmark.astro` | `SITE`, `SOURCES_SCANNED` | section links only on issue pages |
-| Ticker | `src/components/Ticker.astro` | latest issue: number, round count, two largest rounds, next day named in `SITE.schedule` | left out before the first issue; funding items left out without rounds |
 | 60-second issue | `src/components/IssueView.astro` | `tldr` in the frontmatter | left out |
-| The Lead | `src/components/IssueView.astro` | `#` heading and the text under it; `image`, `imageAlt`, `imageCredit`; first `>` block is the pull quote | tile instead of a picture; no pull quote |
+| The Lead | `src/components/IssueView.astro` | `#` heading and the text under it; `image`, `imageAlt`, `imageCredit`; first `>` block is the pull quote | no picture; no pull quote |
 | The Week in Numbers | `src/components/IssueView.astro` | `numbers` in the frontmatter | shows the round count and largest round; left out without rounds |
-| Story cards | `src/components/IssueView.astro`, `src/components/Tile.astro` | `###` stories; the source line becomes "Read at …" | section left out |
+| Story cards | `src/components/IssueView.astro` | `###` stories; the source line becomes "Read at …" | section left out |
 | Policy Watch | `src/components/IssueView.astro` | bullets; the bold label becomes a brick stamp | section left out |
 | Spotted on X | `src/components/IssueView.astro` | `###` stories, on a dark band (`dark: true` in `site.config.ts`) | section left out |
 | The Cheque Book | `src/components/ChequeBook.astro` | funding table and the text around it | section left out |
@@ -126,7 +124,7 @@ Marigold is never used for small text on paper: the contrast is too low. On fore
 3. No "Also in this issue" rail and no "In this issue" list.
 4. No "NEW" stamps.
 5. Nothing invented: no sample books, reader counts, quotes or figures. Say honestly when something is empty.
-6. Pictures follow "Pictures" in `CLAUDE.md`: official sources only, never news outlets.
+6. Pictures follow `DESIGN.md` §5: official sources or our own approved illustrations, never news outlets.
 7. Square corners, hairline rules. No gradients, drop shadows or glass.
 8. Motion is slow: 500–850ms eases, and still under `prefers-reduced-motion`.
 9. Layout changes at 900px, 700px and 640px. Nothing scrolls sideways at 360px except the section links. Navigation, share and "Read at" links are at least 44px tall.
@@ -144,7 +142,7 @@ Marigold is never used for small text on paper: the contrast is too low. On fore
 Each issue gets a social preview card (`/og/<date>.png`) that X, WhatsApp, LinkedIn and Reddit show when the link is shared, plus share buttons on the issue and every story. `/search/` searches every issue (Pagefind; built by `npm run build`, so use `npm run build && npm run preview` to try it locally). The site follows the reader's light or dark setting.
 
 ## Pictures
-Stories can carry a picture from the official source of the news (the company's or lab's own post, GitHub and Hugging Face cards), never news-outlet or agency photos. The digest shows an `image:` line where one is available. See "Pictures" in CLAUDE.md.
+See `DESIGN.md` §5. Stories still waiting for an illustration are listed in `inbox/art-briefs.md`; approved files go in `src/content/issues/images/`.
 
 ## Renaming the paper
 Edit `src/site.config.ts` (name, tagline), `public/favicon.svg` and `CLAUDE.md`.
