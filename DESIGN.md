@@ -172,6 +172,11 @@ the owner and turned down (image corrections, 2026-12-15).
 - Lead image: full section width, 16:9, credit below in mono.
   Story image: top of card, 16:9, credit below. No illustration may be
   cropped by its frame.
+  Wide card (first story of a section, or the odd last one): picture on
+  the left fills the card's full height, never a gap under it. Our own
+  pictures fill it with `cover`; outside images keep `contain` on the
+  matte. Each illustration is generated at the exact size of its space,
+  measured in the preview, so `cover` crops nothing.
 
 ### 5.2 Tier 2 — Generated illustrations (locked house style)
 For every story without a Tier-1 image. Clean 3D cartoon render, like
@@ -202,7 +207,8 @@ an animated-film still. Owner corrections after Issue 001 art
   onto illustrations.
 - Soft light, smooth matte 3D surfaces, simple and clean — related to
   the topic, not cluttered. No text, no letters, no logos, no real
-  people's faces, no crowd scenes. Wide 16:9, main subject with
+  people's faces, no crowd scenes. Exact size from the brief (16:9
+  unless the page's space says otherwise), main subject with
   breathing space, nothing important cropped. Accuracy matters: a
   drone has no cockpit and no windows; do not draw a piloted plane
   for a drone-maker story.
@@ -213,7 +219,7 @@ an animated-film still. Owner corrections after Issue 001 art
   natural colours, background colour and composition varied per story
   (not the same whitish background as neighbouring images), soft
   lighting, smooth matte surfaces, simple clean composition, no text,
-  no letters, no logos, no clutter, wide 16:9."
+  no letters, no logos, no clutter, at the exact size given in the brief."
 - Workflow: generation happens outside the build (Muse generates,
   owner approves each image). `/new-issue` writes `inbox/art-briefs.md`
   (Lead first, then section order): filename

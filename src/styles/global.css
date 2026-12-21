@@ -246,6 +246,11 @@ th {
 .card--wide { grid-column: 1 / -1; }
 .card--wide:has(.story__figure) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .card--wide .story__figure figcaption { padding-bottom: 0.4rem; }
+/* wide card: the picture fills the card's full height, so no gap opens under it when the text runs long.
+   16:9 is the minimum; our own pictures fill by cropping, outside images keep contain on the matte. */
+.card--wide .story__figure { display: flex; flex-direction: column; }
+.card--wide .story__figure img { flex: 1 0 auto; min-height: 0; background: var(--paper-2); }
+.card--wide .story__figure img:not([src^="http"]) { object-fit: cover; }
 .card--wide .card__body { padding: 1.6rem 1.8rem 1.2rem; }
 .card--wide .card__title { font-size: clamp(1.5rem, 3vw, 2.2rem); }
 
