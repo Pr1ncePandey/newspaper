@@ -150,8 +150,10 @@ visuals. Do not invent a fourth.
 
 **Rejected — do not reintroduce:** giant letter tiles, flat editorial
 illustration (owner: boring), busy cartoon scenes, palette-forced
-illustrations, plain line-motif icons. All were shown to the owner and
-turned down.
+illustrations, plain line-motif icons, robots as the default AI subject,
+people-heavy scenes, vague metaphor objects, and a full page of single
+centred subjects on the same whitish/cream background. All were shown to
+the owner and turned down (image corrections, 2026-12-15).
 
 ### 5.1 Tier 1 — Real images (official sources)
 - Allowed: official company/lab/government announcement or blog images,
@@ -173,29 +175,55 @@ turned down.
 
 ### 5.2 Tier 2 — Generated illustrations (locked house style)
 For every story without a Tier-1 image. Clean 3D cartoon render, like
-an animated-film still:
-- **One subject only, centred** — whatever fits the topic best: a
-  character, an object, an animal, a vehicle, a building. Not always a
-  character. At most one small supporting element. Nothing else.
-- **Natural colours** — the subject looks the way it should look. Do
-  NOT force the website palette (forest/marigold) onto illustrations.
-- Plain soft background (warm cream / light neutral), soft studio
-  light, smooth matte 3D surfaces, gentle shadow under the subject.
-- No text, no letters, no logos, no real people's faces, no clutter,
-  no crowd scenes, no skyline backdrops. Wide 16:9, subject centred
-  with breathing space, nothing cropped.
-- Style block, verbatim in every art brief: "Clean 3D cartoon
-  illustration, animated-film quality, one centred subject only,
-  natural colours, plain soft cream background, soft studio lighting,
-  smooth matte surfaces, simple composition with at most one small
-  supporting element, no text, no letters, no logos, no clutter,
-  wide 16:9."
+an animated-film still. Owner corrections after Issue 001 art
+(2026-12-15) — these override any earlier single-subject/cream rule:
+- **Literal first.** The image must mean exactly what the topic is
+  about: show the actual subject, object, setting or action of the
+  story, so a reader can guess the topic before reading the headline.
+  No vague metaphor objects (a mango tree does not say "investors
+  cashing out"; an umbrella alone does not say "Indian-language AI for
+  insurance"). If the brief needs a sentence to explain the connection,
+  the brief is wrong — rewrite it as a literal scene.
+- **Vary every image.** Do NOT keep the same look across an issue: no
+  single centred character in every image, no same whitish/cream
+  background for all. Mix compositions and settings — a single object
+  on a plain background is fine for some stories (about half of Issue
+  001 was kept that way), object scenes in a real setting for others.
+  Background colour, setting and composition change per story; no two
+  neighbouring cards share the same background + composition.
+- **No robots. Avoid people as much as possible** — people give the
+  AI-made look. Tell the story with objects, settings, animals,
+  vehicles and buildings (AI story = chip, server rack, phone, desk,
+  test bench — never a robot). A person only when the story is
+  literally about a role and no object/setting can carry it, and the
+  owner approves that brief.
+- **Natural colours** — the subject and setting look the way they
+  should look. Do NOT force the website palette (forest/marigold)
+  onto illustrations.
+- Soft light, smooth matte 3D surfaces, simple and clean — related to
+  the topic, not cluttered. No text, no letters, no logos, no real
+  people's faces, no crowd scenes. Wide 16:9, main subject with
+  breathing space, nothing important cropped. Accuracy matters: a
+  drone has no cockpit and no windows; do not draw a piloted plane
+  for a drone-maker story.
+- Style block, verbatim in every art brief, plus the per-story literal
+  scene and background/setting choice: "Clean 3D cartoon illustration,
+  animated-film quality, literal scene showing exactly what the story
+  is about, objects and setting only — no robots, avoid people,
+  natural colours, background colour and composition varied per story
+  (not the same whitish background as neighbouring images), soft
+  lighting, smooth matte surfaces, simple clean composition, no text,
+  no letters, no logos, no clutter, wide 16:9."
 - Workflow: generation happens outside the build (Muse generates,
   owner approves each image). `/new-issue` writes `inbox/art-briefs.md`
   (Lead first, then section order): filename
-  `images/<date>-<story-slug>.webp`, headline, one-line subject choice,
-  the verbatim style block. Approved files land in
-  `src/content/issues/images/`; the issue Markdown references them like
+  `images/<date>-<story-slug>.webp`, headline, the literal scene
+  (what objects/setting/action prove the topic), the background
+  colour/setting chosen and how it differs from its neighbours, and
+  the verbatim style block. A brief that is a metaphor, a robot, or
+  people-heavy is rejected and rewritten before generation. Approved
+  files land in `src/content/issues/images/`; the issue Markdown
+  references them like
   any story image with credit `Illustration: Tech Calorie`.
 - Coverage: Lead + every story gets Tier-1 or Tier-2 art; `/new-issue`
   reports at draft time "X real, Y to generate" and lists them.
@@ -400,7 +428,10 @@ motion respected. Headings in order (one h1 per page). Skip link present.
 
 Gradients · shadows · rounded corners · glass/blur · pill buttons ·
 emoji as UI · stock photos · AI-generated photos of real subjects ·
-giant letter tiles · flat/busy/palette-forced illustrations · ticker/carousel ·
+giant letter tiles · flat/busy/palette-forced illustrations · robots in
+illustrations · people-heavy illustration scenes · vague metaphor
+illustrations · same-whitish-background single-subject illustration
+sets · ticker/carousel ·
 publisher book covers · bar/pie charts · subscribe/email/WhatsApp CTAs ·
 forms · popups · contents rail/list · "NEW" stamps · the word in rule 1 ·
 rust/orange palette · Inter/Roboto/Poppins/Montserrat/Playfair/Anton/Bebas

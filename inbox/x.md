@@ -19,3 +19,7 @@ https://x.com/someone/status/1234567890 | this robot demo is unreal
 
 ## Used
 <!-- Moved here automatically after publishing: "#<issue> <link>" -->
+#2 https://x.com/anandmahindra/status/2133080593407836195
+#2 https://x.com/Ganwani/status/2134209244417155326
+#2 https://x.com/Olee_space/status/2132354903280599505
+#2 https://x.com/IndianTech4U/status/2134126578217164833
