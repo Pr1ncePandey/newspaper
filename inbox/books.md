@@ -11,3 +11,4 @@ Format: Title | Author | your note (optional)
 
 ## Featured
 <!-- "#<issue> Title | Author" -->
+#3 Book Lovers | Emily Henry

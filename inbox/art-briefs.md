@@ -23,4 +23,4 @@ Each brief looks like this:
 ```
 
 ## Nothing to make right now
-All 17 pictures for Issue 2 are in.
+All 16 pictures for Issue 3 are in.

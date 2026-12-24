@@ -122,3 +122,25 @@ Text. *Source: Acme*
   assert.match(figureHtml, /<figcaption>Image: Acme<\/figcaption>/);
   assert.equal(textHtml, '<p>Text.</p>');
 });
+
+test('a book pick keeps its own link when critics are quoted', () => {
+  const { book } = parseIssue(`# Lead
+
+dek
+
+## Bookshelf
+
+**[Book Lovers](https://publisher.com/book-lovers)** by Emily Henry
+
+A sharp literary agent goes to a small town.
+
+What critics say: "A heartfelt read" ([Kirkus Reviews](https://kirkus.com/review))
+
+For: anyone who loves books about books
+`);
+  assert.equal(book?.title, 'Book Lovers');
+  assert.equal(book?.author, 'Emily Henry');
+  assert.equal(book?.link, 'https://publisher.com/book-lovers');
+  assert.match(book!.noteHtml, /What critics say.*href="https:\/\/kirkus\.com\/review"/);
+  assert.equal(book?.readers, 'anyone who loves books about books');
+});
