@@ -3,7 +3,7 @@ import { Image } from 'astro:assets';
 import { marked } from 'marked';
 import type { Issue } from '../lib/issues';
 import { formatDate, issueNo } from '../lib/issues';
-import { pictureFit, type ParsedIssue, type Section } from '../lib/parse-issue';
+import { firstSentence, pictureFit, type ParsedIssue, type Section } from '../lib/parse-issue';
 import { bySize } from '../lib/funding';
 import { getShelf } from '../lib/bookshelf';
 import ChequeBook from './ChequeBook.astro';
@@ -197,13 +197,13 @@ const countLabel = (s: Section) => {
             )}
             <p class="reading__book"><strong>{pick.title}</strong>{pick.author && ` by ${pick.author}`}</p>
             {pick.issue === d.issue
-              ? <div class="prose" set:html={pick.noteHtml} />
+              ? <><p set:html={firstSentence(pick.noteHtml ?? '')} /><a class="more-link" href={pick.page}>Read why we picked it →</a></>
               : <p>Our pick from <a href={`/issues/${pick.slug}/`}>Issue No. {issueNo(pick.issue)}</a>.</p>}
           </div>
         ) : (
           <p class="reading__book">The first pick lands with Issue No. {issueNo(firstIssue)}.</p>
         )}
-        <a class="more-link" href="/bookshelf/">Browse the Bookshelf →</a>
+        {pick?.issue !== d.issue && <a class="more-link" href="/bookshelf/">Browse the Bookshelf →</a>}
       </div>
     </div>
   </section>

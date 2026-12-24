@@ -1,0 +1,17 @@
+---
+// A permanent page for each book, so an issue's short version always has the full one to link to.
+import Base from '../../layouts/Base.astro';
+import BookPick from '../../components/BookPick.astro';
+import { getShelf } from '../../lib/bookshelf';
+import { SITE } from '../../site.config';
+
+export async function getStaticPaths() {
+  const { picks } = await getShelf();
+  return picks.map((pick) => ({ params: { book: pick.page.split('/')[2] }, props: { pick } }));
+}
+const { pick } = Astro.props;
+---
+<Base title={pick.title} description={`Why ${SITE.name} recommends ${pick.title}${pick.author && ` by ${pick.author}`}.`}>
+  <BookPick pick={pick} heading="h1" />
+  <a class="more-link" href="/bookshelf/">← All books on the Bookshelf</a>
+</Base>

@@ -14,7 +14,7 @@ const { title, author, issue, index = 0, photo } = Astro.props;
 const size = !title || title.length > 45 ? 's' : title.length > 18 ? 'm' : 'l';
 ---
 {photo ? (
-  <img class="cover-photo" src={photo.src} alt={photo.alt} decoding="async" />
+  <img class="cover-photo" src={photo.src} alt={photo.alt} />
 ) : (
 <span class:list={['cover', `cover--${size}`, { 'cover--marigold': index % 2 === 1, 'cover--blank': !title }]}>
   <span class="cover__issue">No. {issue}</span>

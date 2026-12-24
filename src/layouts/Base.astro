@@ -89,7 +89,7 @@ const links = [
     {masthead === 'full' ? (
       <header class="mast mast--full wrap">
         <nav class="toplinks" aria-label="Site">
-          {links.map((l) => <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}{l.more && <span class="toplinks__more">{l.more}</span>}</a>)}
+          {links.map((l) => <a href={l.href} aria-current={path === l.href ? 'page' : l.href !== '/' && path.startsWith(l.href) ? 'true' : undefined}>{l.label}{l.more && <span class="toplinks__more">{l.more}</span>}</a>)}
         </nav>
         <Wordmark size="full" />
         <div class="dateline">
@@ -106,7 +106,7 @@ const links = [
       <header class="mast mast--compact wrap">
         <Wordmark size="compact" />
         <nav class="toplinks" aria-label="Site">
-          {links.map((l) => <a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}{l.more && <span class="toplinks__more">{l.more}</span>}</a>)}
+          {links.map((l) => <a href={l.href} aria-current={path === l.href ? 'page' : l.href !== '/' && path.startsWith(l.href) ? 'true' : undefined}>{l.label}{l.more && <span class="toplinks__more">{l.more}</span>}</a>)}
         </nav>
       </header>
     )}

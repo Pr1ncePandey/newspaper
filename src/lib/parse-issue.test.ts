@@ -1,7 +1,7 @@
 // Run with: npm test
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseFeatured, parseIssue, pictureFit } from './parse-issue.ts';
+import { parseFeatured, parseIssue, pictureFit, firstSentence } from './parse-issue.ts';
 
 const issue = parseIssue(`# Lead
 
@@ -162,4 +162,28 @@ A sharp literary agent. [Publisher](https://publisher.com/book)
   assert.equal(book?.author, 'Emily Henry');
   assert.equal(book?.link, 'https://publisher.com/book');
   assert.doesNotMatch(book!.noteHtml, /img|book\.webp/);
+});
+
+test('the issue gets the first sentence of a book note, the Bookshelf gets all of it', () => {
+  const { book } = parseIssue(`# Lead
+
+dek
+
+## Bookshelf
+
+**[A Book](https://publisher.com/a)** by B. Author
+
+An agent & an editor meet in *one* town. They fight.
+
+Why I loved it: It made me laugh. — [@me](https://x.com/me/1)
+
+For: readers
+`);
+  assert.equal(firstSentence(book!.noteHtml), 'An agent &amp; an editor meet in one town.');
+  assert.match(book!.noteHtml, /They fight/);
+  assert.doesNotMatch(book!.noteHtml, /loved/);
+  assert.match(book!.lovedHtml!, /made me laugh.*href="https:\/\/x\.com\/me\/1"/);
+  assert.equal(book?.link, 'https://publisher.com/a');
+  assert.equal(book?.readers, 'readers');
+  assert.equal(firstSentence(''), '');
 });

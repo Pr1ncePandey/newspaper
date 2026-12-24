@@ -1,0 +1,39 @@
+---
+// One book in full: on /bookshelf/ for the newest pick, and on the book's own page.
+import Cover from './Cover.astro';
+import { issueNo } from '../lib/issues';
+import type { Pick } from '../lib/bookshelf';
+
+interface Props {
+  pick: Pick;
+  heading?: 'h1' | 'h2';
+}
+const { pick, heading: Title = 'h2' } = Astro.props;
+const host = (url: string) => new URL(url).hostname.replace(/^www\./, '');
+---
+<article class="pick">
+  <figure class="pick__cover">
+    <Cover title={pick.title} author={pick.author} issue={issueNo(pick.issue)} photo={pick.photo} />
+    {pick.photo?.credit && <figcaption>{pick.photo.credit}</figcaption>}
+  </figure>
+  <div class="pick__body">
+    <a class="chip chip--accent" href={`/issues/${pick.slug}/`}>From Issue No. {issueNo(pick.issue)}</a>
+    <Title class="pick__title">{pick.title}</Title>
+    {pick.author && <p class="pick__author">by {pick.author}</p>}
+    {pick.noteHtml && <div class="prose" set:html={pick.noteHtml} />}
+    {pick.lovedHtml && (
+      <section class="pick__loved">
+        <h3>Why I loved it</h3>
+        <blockquote set:html={pick.lovedHtml} />
+      </section>
+    )}
+    {(pick.pages || pick.readers || pick.remember) && (
+      <dl class="pick__meta">
+        {pick.pages && <div><dt>Pages</dt><dd>{pick.pages}</dd></div>}
+        {pick.readers && <div><dt>Who should read it</dt><dd>{pick.readers}</dd></div>}
+        {pick.remember && <div><dt>One line to remember</dt><dd>{pick.remember}</dd></div>}
+      </dl>
+    )}
+    {pick.link && <a class="more-link" href={pick.link}>See the book at {host(pick.link)} ↗</a>}
+  </div>
+</article>

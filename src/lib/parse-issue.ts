@@ -64,6 +64,7 @@ export interface Book {
   pages?: string;
   readers?: string; // who should read it
   remember?: string; // one line to remember
+  lovedHtml?: string; // "Why I loved it", in the words of whoever picked it
   photo?: { src: string; alt: string; credit: string }; // the editor's own photo of the book
 }
 
@@ -200,12 +201,14 @@ function parseFundingText(markdown: string): FundingText {
 
 /**
  * `**Title** by Author` on the first line, an optional photo line, then the note, then optional
- * Pages / For / Remember lines.
+ * `Why I loved it: …` / Pages / For / Remember lines.
  */
 function parseBook(markdown: string): Book | undefined {
   const meta: Record<string, string> = {};
   const photo = markdown.match(/^!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)\s*$/m);
   if (photo) markdown = markdown.replace(photo[0], '');
+  const loved = markdown.match(/^Why I loved it:\s*(.+)$/m);
+  if (loved) markdown = markdown.replace(loved[0], '');
   // Meta lines sit on their own lines, or together on one line split by " · ".
   const kept = markdown.split('\n').filter((line) => {
     const bits = line.split(' · ').map((b) => b.trim().match(/^(Pages|For|Remember):\s*(.+)$/));
@@ -225,8 +228,16 @@ function parseBook(markdown: string): Book | undefined {
     pages: meta.Pages,
     readers: meta.For,
     remember: meta.Remember,
+    ...(loved && { lovedHtml: render(loved[1]) }),
     ...(photo && { photo: { src: photo[2], alt: photo[1], credit: photo[3] ?? '' } }),
   };
+}
+
+/** The first sentence of a book's note: the issue shows this, the Bookshelf the whole note. */
+export function firstSentence(noteHtml: string): string {
+  const text = (noteHtml.match(/<p>([\s\S]*?)<\/p>/)?.[1] ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+  const [first] = new Intl.Segmenter('en', { granularity: 'sentence' }).segment(text);
+  return first?.segment.trim() ?? '';
 }
 
 /** The "## Featured" list in inbox/books.md: `#<issue> Title | Author`. */

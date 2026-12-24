@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import BookPick from '../components/BookPick.astro';
 import Cover from '../components/Cover.astro';
 import { getShelf } from '../lib/bookshelf';
 import { issueNo } from '../lib/issues';
@@ -7,7 +8,6 @@ import { SITE } from '../site.config';
 
 const { picks, firstIssue } = await getShelf();
 const [current, ...shelf] = picks;
-const host = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 const steps = [
   { title: 'The editor reads it', text: 'Nothing goes on the shelf unread.' },
   { title: 'One pick per issue', text: 'A single book, chosen for that issue.' },
@@ -19,26 +19,7 @@ const steps = [
   <p class="page-lede">One book worth making time for, every issue.</p>
 
   {current ? (
-    <article class="pick">
-      <figure class="pick__cover">
-        <Cover title={current.title} author={current.author} issue={issueNo(current.issue)} photo={current.photo} />
-        {current.photo?.credit && <figcaption>{current.photo.credit}</figcaption>}
-      </figure>
-      <div class="pick__body">
-        <a class="chip chip--accent" href={`/issues/${current.slug}/`}>From Issue No. {issueNo(current.issue)}</a>
-        <h2 class="pick__title">{current.title}</h2>
-        {current.author && <p class="pick__author">by {current.author}</p>}
-        {current.noteHtml && <div class="prose" set:html={current.noteHtml} />}
-        {(current.pages || current.readers || current.remember) && (
-          <dl class="pick__meta">
-            {current.pages && <div><dt>Pages</dt><dd>{current.pages}</dd></div>}
-            {current.readers && <div><dt>Who should read it</dt><dd>{current.readers}</dd></div>}
-            {current.remember && <div><dt>One line to remember</dt><dd>{current.remember}</dd></div>}
-          </dl>
-        )}
-        {current.link && <a class="more-link" href={current.link}>See the book at {host(current.link)} ↗</a>}
-      </div>
-    </article>
+    <BookPick pick={current} />
   ) : (
     <div class="pick pick--empty">
       <Cover issue={issueNo(firstIssue)} />
@@ -53,7 +34,7 @@ const steps = [
       <h2 id="shelf-title" class="sec__label">The shelf</h2>
       <ul>
         {shelf.map((p, i) => (
-          <li><a href={`/issues/${p.slug}/#bookshelf`}><Cover title={p.title} author={p.author} issue={issueNo(p.issue)} index={i + 1} photo={p.photo} /></a></li>
+          <li><a href={p.page}><Cover title={p.title} author={p.author} issue={issueNo(p.issue)} index={i + 1} photo={p.photo} /></a></li>
         ))}
       </ul>
     </section>

@@ -237,8 +237,9 @@ an animated-film still. Owner corrections after Issue 001 art
   (headline + summary, no empty box, no letter, no stock substitute)
   and the delivery report lists it as missing art. Never block publish
   on art.
-- Bookshelf: the editor's own photo of their copy when there is one,
-  shown whole with a credit (`Photo: Name`). Otherwise a typographic
+- Bookshelf: a photo of the book when there is one (the editors' own or
+  free-licence), shown whole with no name under it unless its licence
+  asks for credit. Otherwise a typographic
   cover, never the publisher's image: title + author in Archivo on
   forest or marigold, spine rule on the left edge, issue stamp.
   Alternate the two colours down the shelf. (This is the one place type-as-cover
@@ -381,7 +382,9 @@ Display label `The Cheque Book`; Markdown heading stays
 `--dark-muted`, source line with `↗`. Right: kicker `BOOKSHELF`, current
 pick title/author, with the editor's photo of the book if there is one
 (text wraps around it; above the text on mobile), or the honest empty
-line (§8.9), link
+line (§8.9). An issue with its own pick shows only the first sentence of
+the note, then `Read why we picked it →` to the book's page; the full
+note lives on the Bookshelf and is never repeated here. Otherwise link
 `Browse the Bookshelf →`. Omit the whole panel if neither exists.
 
 ### 8.9 Bookshelf page (`/bookshelf/`)
@@ -392,10 +395,13 @@ Data: `## Bookshelf` sections of published issues + `## Featured` list in
   right, meta row (Pages / For / Remember — parsed from optional
   `Pages:` / `For:` / `Remember:` lines at the end of the section;
   omit missing fields, never invent), stamp `FROM ISSUE NO. NNN`,
-  publisher/Goodreads link if present (never affiliate).
+  publisher/Goodreads link if present (never affiliate). Under the note,
+  "Why I loved it": the picker's own words in serif italic, signed.
+- Every book also has a permanent page, `/bookshelf/<title>/`, with the
+  same full entry; issues and the shelf link there.
 - The shelf: grid of past picks, each its photo in a 2:3 frame or its
   typographic cover with issue number,
-  each linking to its issue. Alternate cover colours (§5.2).
+  each linking to its book page. Alternate cover colours (§5.2).
 - How-it-works strip: 3 steps (editor reads it → one pick per issue →
   note says who it's for), mono numerals + serif text.
 - **Empty state (queue empty):** header + a blank forest cover (issue
