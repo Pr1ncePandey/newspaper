@@ -64,6 +64,7 @@ export interface Book {
   pages?: string;
   readers?: string; // who should read it
   remember?: string; // one line to remember
+  photo?: { src: string; alt: string; credit: string }; // the editor's own photo of the book
 }
 
 export interface ParsedIssue {
@@ -197,9 +198,14 @@ function parseFundingText(markdown: string): FundingText {
   return { introHtml: render(intro), afterHtml: render(after), total: fundingTotal(intro) };
 }
 
-/** `**Title** by Author` on the first line, then the note, then optional Pages / For / Remember lines. */
+/**
+ * `**Title** by Author` on the first line, an optional photo line, then the note, then optional
+ * Pages / For / Remember lines.
+ */
 function parseBook(markdown: string): Book | undefined {
   const meta: Record<string, string> = {};
+  const photo = markdown.match(/^!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)\s*$/m);
+  if (photo) markdown = markdown.replace(photo[0], '');
   // Meta lines sit on their own lines, or together on one line split by " · ".
   const kept = markdown.split('\n').filter((line) => {
     const bits = line.split(' · ').map((b) => b.trim().match(/^(Pages|For|Remember):\s*(.+)$/));
@@ -219,6 +225,7 @@ function parseBook(markdown: string): Book | undefined {
     pages: meta.Pages,
     readers: meta.For,
     remember: meta.Remember,
+    ...(photo && { photo: { src: photo[2], alt: photo[1], credit: photo[3] ?? '' } }),
   };
 }
 

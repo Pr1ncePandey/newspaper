@@ -144,3 +144,22 @@ For: anyone who loves books about books
   assert.match(book!.noteHtml, /What critics say.*href="https:\/\/kirkus\.com\/review"/);
   assert.equal(book?.readers, 'anyone who loves books about books');
 });
+
+test("a book pick takes the editor's photo out of the note", () => {
+  const { book } = parseIssue(`# Lead
+
+dek
+
+## Bookshelf
+
+**Book Lovers** by Emily Henry
+
+![The book on a table](/book.webp "Photo: @editor")
+
+A sharp literary agent. [Publisher](https://publisher.com/book)
+`);
+  assert.deepEqual(book?.photo, { src: '/book.webp', alt: 'The book on a table', credit: 'Photo: @editor' });
+  assert.equal(book?.author, 'Emily Henry');
+  assert.equal(book?.link, 'https://publisher.com/book');
+  assert.doesNotMatch(book!.noteHtml, /img|book\.webp/);
+});

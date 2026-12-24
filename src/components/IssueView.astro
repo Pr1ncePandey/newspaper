@@ -189,6 +189,12 @@ const countLabel = (s: Section) => {
         <h2 class="reading__label">Bookshelf</h2>
         {pick ? (
           <div class="reading__text">
+            {pick.photo && (
+              <figure class="reading__photo">
+                <img src={pick.photo.src} alt={pick.photo.alt} loading="lazy" decoding="async" />
+                {pick.photo.credit && <figcaption>{pick.photo.credit}</figcaption>}
+              </figure>
+            )}
             <p class="reading__book"><strong>{pick.title}</strong>{pick.author && ` by ${pick.author}`}</p>
             {pick.issue === d.issue
               ? <div class="prose" set:html={pick.noteHtml} />

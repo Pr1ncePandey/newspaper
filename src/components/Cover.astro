@@ -1,16 +1,24 @@
 ---
-// A typographic book cover. Never a publisher's cover image.
+// The editor's own photo of the book when there is one, otherwise a typographic cover.
+// Never a publisher's cover image.
+import type { Book } from '../lib/parse-issue';
+
 interface Props {
   title?: string; // left out: the blank cover waiting for a first pick
   author?: string;
   issue: string; // "001"
   index?: number; // alternates forest and marigold
+  photo?: Book['photo'];
 }
-const { title, author, issue, index = 0 } = Astro.props;
+const { title, author, issue, index = 0, photo } = Astro.props;
 const size = !title || title.length > 45 ? 's' : title.length > 18 ? 'm' : 'l';
 ---
+{photo ? (
+  <img class="cover-photo" src={photo.src} alt={photo.alt} decoding="async" />
+) : (
 <span class:list={['cover', `cover--${size}`, { 'cover--marigold': index % 2 === 1, 'cover--blank': !title }]}>
   <span class="cover__issue">No. {issue}</span>
   {title ? <span class="cover__title">{title}</span> : <span class="cover__slash" aria-hidden="true">/</span>}
   <span class="cover__author">{author}</span>
 </span>
+)}

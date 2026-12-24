@@ -20,7 +20,10 @@ const steps = [
 
   {current ? (
     <article class="pick">
-      <Cover title={current.title} author={current.author} issue={issueNo(current.issue)} />
+      <figure class="pick__cover">
+        <Cover title={current.title} author={current.author} issue={issueNo(current.issue)} photo={current.photo} />
+        {current.photo?.credit && <figcaption>{current.photo.credit}</figcaption>}
+      </figure>
       <div class="pick__body">
         <a class="chip chip--accent" href={`/issues/${current.slug}/`}>From Issue No. {issueNo(current.issue)}</a>
         <h2 class="pick__title">{current.title}</h2>
@@ -50,7 +53,7 @@ const steps = [
       <h2 id="shelf-title" class="sec__label">The shelf</h2>
       <ul>
         {shelf.map((p, i) => (
-          <li><a href={`/issues/${p.slug}/#bookshelf`}><Cover title={p.title} author={p.author} issue={issueNo(p.issue)} index={i + 1} /></a></li>
+          <li><a href={`/issues/${p.slug}/#bookshelf`}><Cover title={p.title} author={p.author} issue={issueNo(p.issue)} index={i + 1} photo={p.photo} /></a></li>
         ))}
       </ul>
     </section>

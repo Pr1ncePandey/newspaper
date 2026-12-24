@@ -237,7 +237,9 @@ an animated-film still. Owner corrections after Issue 001 art
   (headline + summary, no empty box, no letter, no stock substitute)
   and the delivery report lists it as missing art. Never block publish
   on art.
-- Bookshelf covers stay typographic: title + author in Archivo on
+- Bookshelf: the editor's own photo of their copy when there is one,
+  shown whole with a credit (`Photo: Name`). Otherwise a typographic
+  cover, never the publisher's image: title + author in Archivo on
   forest or marigold, spine rule on the left edge, issue stamp.
   Alternate the two colours down the shelf. (This is the one place type-as-cover
   remains — it is not a story fallback.)
@@ -377,19 +379,22 @@ Display label `The Cheque Book`; Markdown heading stays
 `--panel` band, two halves (stack on mobile). Left: kicker
 `ONE THING TO READ`, headline Archivo `--dark-text`, why-read serif
 `--dark-muted`, source line with `↗`. Right: kicker `BOOKSHELF`, current
-pick title/author or the honest empty line (§8.9), link
+pick title/author, with the editor's photo of the book if there is one
+(text wraps around it; above the text on mobile), or the honest empty
+line (§8.9), link
 `Browse the Bookshelf →`. Omit the whole panel if neither exists.
 
 ### 8.9 Bookshelf page (`/bookshelf/`)
 Header `THE BOOKSHELF` + "One book worth making time for, every issue."
 Data: `## Bookshelf` sections of published issues + `## Featured` list in
 `inbox/books.md`. No database, no forms.
-- Current pick hero: typographic cover (§5.2) left, editor's note serif
+- Current pick hero: the editor's photo or typographic cover (§5.2) left, editor's note serif
   right, meta row (Pages / For / Remember — parsed from optional
   `Pages:` / `For:` / `Remember:` lines at the end of the section;
   omit missing fields, never invent), stamp `FROM ISSUE NO. NNN`,
   publisher/Goodreads link if present (never affiliate).
-- The shelf: grid of past picks as typographic covers with issue numbers,
+- The shelf: grid of past picks, each its photo in a 2:3 frame or its
+  typographic cover with issue number,
   each linking to its issue. Alternate cover colours (§5.2).
 - How-it-works strip: 3 steps (editor reads it → one pick per issue →
   note says who it's for), mono numerals + serif text.
